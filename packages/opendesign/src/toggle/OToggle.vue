@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, inject, nextTick } from 'vue';
+import { ref, computed, watch, inject, nextTick, useAttrs } from 'vue';
 import { buttonToggleProps } from './types';
 import { getRoundClass } from '../_utils/style-class';
 import { isUndefined } from '../_utils/is';
@@ -18,6 +18,12 @@ const radioInjection = inject(radioInjectKey, null);
 const hostOwnsSemantics = computed(() => !!(checkboxInjection || radioInjection));
 
 const props = defineProps(buttonToggleProps);
+
+const attrs = useAttrs();
+
+// 独立使用时可访问名称：用户透传 aria-label 转发（无兜底值，未传即无属性）；父级宿主
+// 持语义时不输出（避免重复播报），用户显式透传同名属性落根属 Vue 透传固有覆盖（已知边界接受）
+const toggleAriaLabel = computed(() => (hostOwnsSemantics.value ? undefined : (attrs['aria-label'] as string | undefined)));
 
 const round = getRoundClass(props, 'toggle');
 
@@ -61,7 +67,7 @@ const onClick = (ev: MouseEvent) => {
   <div
     class="o-toggle"
     :role="hostOwnsSemantics ? undefined : 'button'"
-    :aria-label="hostOwnsSemantics ? undefined : props.ariaLabel"
+    :aria-label="toggleAriaLabel"
     :aria-pressed="hostOwnsSemantics ? undefined : isChecked"
     :aria-disabled="hostOwnsSemantics ? undefined : props.disabled || undefined"
     :class="[

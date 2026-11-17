@@ -13,14 +13,14 @@ import { flush } from '../../../__tests__/_helpers/dom';
 
 describe('ARIA — OIcon', () => {
   test('button 模式设 role="button"（tabindex 已有，语义补齐）', async () => {
-    const screen = render(OIcon, { props: { icon: markRaw(OIconAdd), button: true, ariaLabel: '添加' } });
+    const screen = render(OIcon, { props: { icon: markRaw(OIconAdd), button: true }, attrs: { 'aria-label': '添加' } });
     await flush();
     const el = screen.container.querySelector('.o-icon') as HTMLElement;
     expect(el.getAttribute('role')).toBe('button');
   });
 
-  test('button 模式 ariaLabel 提供可访问名称，未传时无属性', async () => {
-    const screen = render(OIcon, { props: { icon: markRaw(OIconAdd), button: true, ariaLabel: '删除' } });
+  test('button 模式透传 aria-label 提供可访问名称，未传时无属性', async () => {
+    const screen = render(OIcon, { props: { icon: markRaw(OIconAdd), button: true }, attrs: { 'aria-label': '删除' } });
     await flush();
     const el = screen.container.querySelector('.o-icon') as HTMLElement;
     expect(el.getAttribute('aria-label')).toBe('删除');
@@ -43,12 +43,14 @@ describe('ARIA — OIcon', () => {
     expect(activeEl.getAttribute('aria-disabled')).toBeNull();
   });
 
-  test('非 button 模式不输出 role/aria-label/aria-disabled（纯展示图标）', async () => {
-    const screen = render(OIcon, { props: { icon: markRaw(OIconAdd), ariaLabel: '添加' } });
+  test('非 button 模式不输出 role/aria-disabled；显式透传 aria-label 落根（已知边界）', async () => {
+    // 已知边界：非 button 纯展示模式模板不输出 aria-label，用户显式透传同名属性会
+    // 覆盖模板的 undefined 绑定落在根 div 上（Vue 透传固有覆盖，无 role 基本不起作用）
+    const screen = render(OIcon, { props: { icon: markRaw(OIconAdd) }, attrs: { 'aria-label': '添加' } });
     await flush();
     const el = screen.container.querySelector('.o-icon') as HTMLElement;
     expect(el.getAttribute('role')).toBeNull();
-    expect(el.getAttribute('aria-label')).toBeNull();
+    expect(el.getAttribute('aria-label')).toBe('添加');
     expect(el.getAttribute('aria-disabled')).toBeNull();
     // 既有行为：非 button 模式 tabindex 输出空串（不可聚焦），本 PR 不改
     expect(el.getAttribute('tabindex')).not.toBe('0');

@@ -34,11 +34,16 @@ export const avatarProps = {
     type: String,
   },
   /**
-   * @zh-CN 无障碍标签，覆盖默认名称（name）作为可访问名称；图片模式同时作为 alt
-   * @en-US Accessibility label overriding the default name; also used as alt in image mode
+   * @zh-CN 图片替代文本，应用到图片模式内部 img 的 alt 属性；未传时回退 name，再回退 'avatar'
+   * （空串按未传处理，取默认兜底值）。注意：与 aria-label 透传是两条独立通道——用户写在
+   * 组件标签上的 aria-label 落根元素（文本模式可访问名称），alt prop 送到内部 img
+   * @en-US Image alt text applied to the inner img in image mode; falls back to name then 'avatar'
+   * when not provided (empty string treated as absent and falls back). Note: independent from the
+   * aria-label passthrough — aria-label written on the tag lands on the root (text-mode accessible
+   * name), while the alt prop goes to the inner img
    * @since NEXT
    */
-  ariaLabel: {
+  alt: {
     type: String,
   },
   /**

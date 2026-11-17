@@ -4,9 +4,15 @@ import { OLayer } from '../layer';
 
 import { loadingProps } from './types';
 import { mergeClass } from '../_utils/vue-utils';
-import { ref } from 'vue';
+import { computed, ref, useAttrs } from 'vue';
 
 const props = defineProps(loadingProps);
+
+const attrs = useAttrs();
+
+// 加载层可访问名称：用户透传 aria-label 优先，未传回退 label 文本
+// （label 空串与「不渲染 label 文本」的渲染条件一致，按未传维持 ||）
+const loadingAriaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? (props.label || undefined));
 
 const emits = defineEmits<{
   /**
@@ -38,7 +44,7 @@ defineExpose({
     class="o-loading"
     :class="[`o-loading-${props.size}`]"
     role="status"
-    :aria-label="props.ariaLabel ?? (props.label || undefined)"
+    :aria-label="loadingAriaLabel"
     :visible="props.visible"
     :wrapper="props.wrapper"
     :unmount-on-hide="props.unmountOnHide"
