@@ -62,19 +62,6 @@ export const toastProps = {
     default: 'bottom',
   },
   /**
-   * @zh-CN 无障碍角色，透传到轻提示元素。默认 `status`（隐式 polite 打断级播报），契合
-   * "已复制""已保存"这类常规被动反馈；错误/警告类需立即打断播报的消息可传 `alert`
-   * @en-US Accessibility role forwarded to the toast element. Defaults to `status` (implicit
-   * polite announcement) for regular passive feedback; pass `alert` for error/warning
-   * messages that need to interrupt immediately
-   * @default 'status'
-   * @since NEXT
-   */
-  role: {
-    type: String as PropType<ToastRoleT>,
-    default: 'status',
-  },
-  /**
    * @zh-CN 关闭前的钩子函数
    * @en-US Hook function before closing
    */
@@ -110,6 +97,12 @@ export type ToastParamsT = Partial<
     position: ToastPositionT;
     targetOffset: number;
     targetAlign: 'center' | 'left' | 'right';
+    /**
+     * @zh-CN 无障碍角色：`alert` 用于需立即打断播报的错误/警告类消息，未传时轻提示按 `status`（polite）播报
+     * @en-US ARIA role: `alert` for error/warning messages requiring immediate announcement;
+     * toasts announce as `status` (polite) when omitted
+     */
+    role?: ToastRoleT;
     onDurationEnd: () => void;
     onClose: (ev?: MouseEvent) => void;
   }

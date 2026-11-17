@@ -4,7 +4,7 @@ export default {
 };
 </script>
 <script setup lang="ts">
-import { onMounted, reactive, ref, Ref, watch, nextTick, onUnmounted, ComponentPublicInstance, computed, toRefs, onBeforeUnmount } from 'vue';
+import { onMounted, reactive, ref, Ref, watch, nextTick, onUnmounted, ComponentPublicInstance, computed, toRefs, onBeforeUnmount, useAttrs } from 'vue';
 import { popupProps, PopupTriggerT, TargetRect } from './types';
 import { isHtmlElement, getScrollParents } from '../_utils/dom';
 import { throttleRAF, debounce } from '../_utils/helper';
@@ -23,6 +23,14 @@ import { Log } from '../_utils/log';
 // TODO 处理嵌套
 
 const props = defineProps(popupProps);
+
+const attrs = useAttrs();
+
+// 弹层根 ARIA 角色：不声明 role prop，用户（或库内消费方）写 role="dialog" 等经
+// attrs 透传落弹层根，未写则 DOM 上无 role 属性（opt-in 语义，透传天然成立）。
+// 取值说明：dialog / tooltip（无枚举校验，误传值按原样透传）
+const role = computed(() => attrs['role'] as string | undefined);
+
 const log = new Log('OPopup');
 // targetRect 优先级高于 target，同时传入时 target 会被忽略
 watch(
@@ -576,8 +584,7 @@ const shouldMount = computed(() => {
               animating: isAnimating,
             },
           ]"
-          :role="props.role"
-          :aria-modal="props.role === 'dialog' ? 'true' : undefined"
+          :aria-modal="role === 'dialog' ? 'true' : undefined"
           v-bind="$attrs"
           @mouseenter="onPopupHoverIn"
           @mouseleave="onPopupHoverOut"

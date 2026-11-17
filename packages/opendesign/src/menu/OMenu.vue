@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, toRefs, toRef, watch, onMounted } from 'vue';
+import { computed, provide, ref, toRefs, toRef, watch, onMounted, useAttrs } from 'vue';
 import { menuInjectKey } from './provide';
 import { menuProps } from './types';
 import MenuTree from './menu';
@@ -8,8 +8,11 @@ import { useI18n } from '../locale';
 
 const props = defineProps(menuProps);
 
-// 菜单可访问名称：显式 ariaLabel 优先，未传回退 i18n 默认词条
+const attrs = useAttrs();
 const { t } = useI18n();
+
+// 菜单可访问名称：不声明 ariaLabel prop，用户透传 aria-label 优先，未传回退 i18n 默认词条
+const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('menu.group'));
 
 const emits = defineEmits<{
   /**
@@ -86,7 +89,7 @@ provide(menuInjectKey, {
 </script>
 
 <template>
-  <ul role="menu" :aria-label="props.ariaLabel ?? t('menu.group')" :class="['o-menu', `o-menu-${size}`, arrowPosition && `o-menu-arrow-${arrowPosition}`]">
+  <ul role="menu" :aria-label="ariaLabel" :class="['o-menu', `o-menu-${size}`, arrowPosition && `o-menu-arrow-${arrowPosition}`]">
     <slot></slot>
   </ul>
 </template>
