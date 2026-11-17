@@ -42,9 +42,9 @@ describe('ARIA — 面包屑', () => {
     expect(items[1].getAttribute('aria-current')).toBeNull();
   });
 
-  test('ariaLabel 显式传入时覆盖默认词条', async () => {
+  test('aria-label 透传时覆盖默认词条', async () => {
     const screen = render(OBreadcrumb, {
-      props: { ariaLabel: '文档路径' },
+      attrs: { 'aria-label': '文档路径' },
       slots: { default: () => h(OBreadcrumbItem, {}, () => 'Home') },
     });
     await flush();

@@ -60,6 +60,16 @@ const { lePadV } = useScreen();
 const { t } = useI18n();
 const moreLabel = computed(() => props.moreLabel || t('common.more'));
 
+// 页签列表可访问名称：tablistProps 内的 aria-label key 优先，未传回退 i18n 默认词条
+// （tablist 位于组件根之下两层，透送不到，收进 tablistProps 对象 prop 转发）
+const tablistAriaLabel = computed(() => (props.tablistProps?.['aria-label'] as string | undefined) ?? t('tab.group'));
+
+// tablistProps 除 aria-label（组件兜底）外的 key 原样透传给 tablist 元素
+const passthroughTablistProps = computed(() => {
+  const { 'aria-label': _drop, ...rest } = props.tablistProps ?? {};
+  return rest;
+});
+
 const activeKey = ref(props.modelValue);
 const anchorStyle = ref<Record<string, string>>({});
 
@@ -746,8 +756,9 @@ watch(lePadV, () => {
         <slot name="prefix"></slot>
       </div>
       <div
+        v-bind="passthroughTablistProps"
         role="tablist"
-        :aria-label="props.ariaLabel ?? t('tab.group')"
+        :aria-label="tablistAriaLabel"
         :class="{ 'o-tab-navs': true, 'o-tab-navs-overflown-left': tabNavLeftOverflown, 'o-tab-navs-overflown-right': tabNavRightOverflown }"
       >
         <div
