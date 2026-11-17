@@ -24,6 +24,13 @@ const emits = defineEmits<{
 }>();
 
 const inputId = ref(props.inputId);
+
+/**
+ * input id 双通道：inputId 一等 prop 优先，未传时取 inputProps 袋内 id key，
+ * 两者皆无时回退 onMounted 生成的 uniqueId（基线链路）。
+ * label[for] 只绑 inputId 通道（与 PR ① InInput 形态一致）。
+ */
+const effectiveInputId = computed(() => props.inputId || (props.inputProps?.id as string | undefined) || inputId.value);
 /** input 元素引用，用于设置 indeterminate DOM 属性 */
 const inputRef = ref<HTMLInputElement>();
 onMounted(() => {
@@ -148,14 +155,16 @@ provide(checkboxInjectKey, {
     :for="inputId"
   >
     <div class="o-checkbox-wrap">
+      <!-- v-bind 展开恒在前：组件接管的 key（id/value/disabled/checked）显式绑定在展开之后，
+           袋内同名 key 不生效；id 走 effectiveInputId 双通道 -->
       <input
-        :id="inputId"
+        v-bind="props.inputProps"
+        :id="effectiveInputId"
         ref="inputRef"
         type="checkbox"
         :value="props.value"
         :disabled="isDisabled"
         :checked="isChecked"
-        v-bind="props.inputProps"
         @click="onClick"
         @change="onChange"
       />

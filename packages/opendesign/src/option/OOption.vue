@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onUnmounted, ref, toRefs, toValue, useId, watch } from 'vue';
+import { computed, inject, onUnmounted, ref, toRefs, toValue, useAttrs, useId, watch } from 'vue';
 import { selectOptionInjectKey } from '../select/provide';
 import { optionProps } from './types';
 import { SelectOptionData } from '../select/types';
@@ -12,10 +12,12 @@ const { label, value } = toRefs(props);
 
 const selectInject = inject(selectOptionInjectKey, null);
 
-/** 内部生成的选项 id（useId，SSR 友）：用户未传 id prop 时的回退值 */
+const attrs = useAttrs();
+
+/** 内部生成的选项 id（useId，SSR 友）：用户未透传 id 时的回退值 */
 const generatedOptionId = useId();
-/** 选项根元素 id：用户显式传入优先，否则回退 useId 生成；上报给 OSelect 供 aria-activedescendant 指向 */
-const optionId = computed(() => props.id || generatedOptionId);
+/** 选项根元素 id：用户透传 id（attrs 通道）优先，否则回退 useId 生成；上报给 OSelect 供 aria-activedescendant 指向 */
+const optionId = computed(() => (attrs.id as string | undefined) ?? generatedOptionId);
 
 const isMultiple = computed(() => toValue(selectInject?.multiple));
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, provide, ref, useAttrs, useId, watch, nextTick } from 'vue';
+import type { AttrPropsT } from '../../../_utils/types';
 import { IconChevronDown, IconClose, IconLoading } from '../_utils/icons';
 import { OPopup } from '../popup';
 import { OPopover } from '../popover';
@@ -101,7 +102,7 @@ const optionsId = computed(() => `${sourceId.value}-options`);
  * 选择框 input 的原生属性（单选 input 与多选内联搜索框共用）：
  * 用户传入的 `inputProps` 优先，未传 `aria-label` 时回退 placeholder 文本作为可访问名称
  */
-const mergedInputProps = computed<Record<string, string | number | boolean | undefined>>(() => {
+const mergedInputProps = computed<AttrPropsT>(() => {
   const userInputProps = props.inputProps ?? {};
   const ariaLabel = userInputProps['aria-label'] ?? (props.placeholder || undefined);
   return { ...userInputProps, 'aria-label': ariaLabel };
@@ -537,8 +538,10 @@ watch(
       :disabled-y="effectiveDisabled"
       disabled-x
     >
+      <!-- v-bind 展开恒在前：组件接管的 key（disabled/value/placeholder/readonly/type）显式绑定在展开之后，袋内同名 key 不生效 -->
       <input
         v-if="!props.multiple || (props.multiple && valueList.length === 0)"
+        v-bind="mergedInputProps"
         ref="inputRef"
         :disabled="effectiveDisabled"
         :value="filterValue || optionLabels[valueList[0]]"
@@ -546,7 +549,6 @@ watch(
         :readonly="!props.filterable"
         type="text"
         class="o-cascader-v2-input"
-        v-bind="mergedInputProps"
         role="combobox"
         aria-haspopup="listbox"
         :aria-expanded="isSelecting"
@@ -597,13 +599,13 @@ watch(
         <!-- 多选搜索框 -->
         <input
           v-if="props.filterable"
+          v-bind="mergedInputProps"
           ref="inputRef"
           :value="filterValue"
           :readonly="!props.filterable"
           :disabled="effectiveDisabled"
           type="text"
           class="o-cascader-v2-input"
-          v-bind="mergedInputProps"
           role="combobox"
           aria-haspopup="listbox"
           :aria-expanded="isSelecting"

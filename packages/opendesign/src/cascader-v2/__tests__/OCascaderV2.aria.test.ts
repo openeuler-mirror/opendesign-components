@@ -302,6 +302,27 @@ describe('无障碍契约（ARIA）— inputProps 透传与可访问名称', () 
     expect(input.getAttribute('aria-activedescendant')).toBeNull();
   });
 
+  test('inputProps.disabled - 组件未禁用时袋内同名 key 不生效，input 状态与组件状态一致', async () => {
+    const screen = render(OCascaderV2, {
+      props: { options: sampleOptions, inputProps: { disabled: true } },
+    });
+    await flush();
+    const input = screen.container.querySelector('.o-cascader-v2-input') as HTMLInputElement;
+    expect(input.disabled).toBe(false);
+  });
+
+  test('inputProps.aria-expanded - 面板展开时袋内 false 不伪造关闭状态', async () => {
+    const screen = render(OCascaderV2, {
+      props: { options: sampleOptions, inputProps: { 'aria-expanded': 'false' } },
+    });
+    await flush();
+    const input = screen.container.querySelector('.o-cascader-v2-input') as HTMLInputElement;
+    input.click();
+    await flush();
+    // 展开态是组件状态镜像，用户 key 不能把它伪造成关闭
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+  });
+
   test('inputProps - 多选内联搜索框同样透传', async () => {
     const screen = render(OCascaderV2, {
       props: { options: sampleOptions, multiple: true, filterable: true, modelValue: ['hangzhou'], inputProps: { 'aria-label': '已选地区' } },

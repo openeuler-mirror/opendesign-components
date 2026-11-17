@@ -82,9 +82,9 @@ describe('SSR 契约（客户端水合）— ORadioGroup name 组关联', () => 
     expect(names[0]).toBe(names[1]);
   });
 
-  test('ORadioGroup 显式 name 水合 - input[name] 双端一致，无水合 mismatch', async () => {
-    // 显式 name 是确定值，双端天然一致；回归保护「prop 优先于自动生成」的契约
-    const result = await ssrHydrateAndCompare(createGroupFixture({ name: 'my-group' }));
+  test('ORadioGroup 组透传 inputProps.name 水合 - input[name] 双端一致，无水合 mismatch', async () => {
+    // 显式 name 是确定值，双端天然一致；回归保护「用户 key 优先于自动生成」的契约
+    const result = await ssrHydrateAndCompare(createGroupFixture({ inputProps: { name: 'my-group' } }));
     mountedRoot = result.root;
     expect(result.hasMismatch).toBe(false);
     const input = mountedRoot.querySelector('input[type=radio]') as HTMLInputElement;

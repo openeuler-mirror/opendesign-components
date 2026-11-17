@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, h, nextTick, provide, ref, useId, watch, watchEffect } from 'vue';
+import type { AttrPropsT } from '../../../_utils/types';
 import { useResizeObserver } from '@vueuse/core';
 import { defaultSize } from '../_utils/global';
 import { IconChevronDown, IconClose, IconLoading } from '../_utils/icons';
@@ -258,8 +259,15 @@ const activeDescendantId = computed<string | undefined>(() => {
   if (!isSelecting.value) return undefined;
   return optionInfoMap.get(activeOptionValue.value)?.id;
 });
-/** combobox 可访问名称：显式 ariaLabel 优先，未传回退 placeholder；主输入框与多选 tag 内联搜索框共用 */
-const comboboxAriaLabel = computed<string | undefined>(() => props.ariaLabel ?? (props.placeholder || undefined));
+/**
+ * 选择框 input 的原生属性袋（主输入框与多选 tag 内联搜索框共用）：
+ * 用户 key 优先，组件只兑用户没给的——aria-label 未传时回退 placeholder 文本
+ * 作为可访问名称（placeholder 空串按没传处理，维护者裁决维持 ||）
+ */
+const mergedInputProps = computed<AttrPropsT>(() => ({
+  ...props.inputProps,
+  'aria-label': props.inputProps?.['aria-label'] ?? (props.placeholder || undefined),
+}));
 
 watchEffect(() => {
   // 仅检查插槽函数是否存在，不在 watchEffect 中调用它（避免 render 外触发 Vue 警告）
@@ -1003,6 +1011,7 @@ defineExpose({
     </div>
     <input
       v-if="!props.multiple || (props.multiple && valueList.length === 0)"
+      v-bind="mergedInputProps"
       :ref="setMainInputRef"
       :value="displayInputValue"
       type="text"
@@ -1012,16 +1021,12 @@ defineExpose({
       :readonly="!showTagInput"
       :inputmode="isResponding ? 'none' : undefined"
       role="combobox"
-      :aria-label="comboboxAriaLabel"
       aria-haspopup="listbox"
       :aria-expanded="isSelecting"
       :aria-controls="optionsId"
       :aria-activedescendant="activeDescendantId"
       :aria-autocomplete="!isResponding && props.filterable ? 'list' : undefined"
       :aria-disabled="isDisabled || undefined"
-      :aria-describedby="props.ariaDescribedBy"
-      :aria-required="props.ariaRequired"
-      :aria-invalid="props.ariaInvalid"
       @input="onInput"
       @compositionstart="onCompositionStart"
       @compositionend="onCompositionEnd"
@@ -1068,14 +1073,11 @@ defineExpose({
           <span class="o-select-input-mirror" aria-hidden="true">{{ displayInputValue || '\u200B' }}</span>
           <input
             ref="inputRef"
+            v-bind="mergedInputProps"
             :value="displayInputValue"
             type="text"
             class="o-select-input o-select-input--tag"
             :readonly="!showTagInput"
-            :aria-label="comboboxAriaLabel"
-            :aria-describedby="props.ariaDescribedBy"
-            :aria-required="props.ariaRequired"
-            :aria-invalid="props.ariaInvalid"
             @input="onInput"
             @compositionstart="onCompositionStart"
             @compositionend="onCompositionEnd"

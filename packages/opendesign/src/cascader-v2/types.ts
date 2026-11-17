@@ -3,6 +3,7 @@ import { PopupPositionT, PopupTriggerT } from '../popup';
 import { cascaderProps } from '../cascader';
 import { selectProps, type SelectOptionT, type OptionWidthModeT, type SelectValueT } from '../select';
 import type { SizeT } from '../_utils/types';
+import type { AttrPropsT } from '../../../_utils/types';
 
 /** 节点值类型 */
 export type CascaderV2NodeValueT = string | number;
@@ -143,7 +144,7 @@ export const cascaderV2Props = {
    * @since NEXT
    */
   inputProps: {
-    type: Object as PropType<Record<string, string | number | boolean | undefined>>,
+    type: Object as PropType<AttrPropsT>,
   },
   /**
    * @zh-CN 支持筛选

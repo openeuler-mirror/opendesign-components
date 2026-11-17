@@ -49,22 +49,6 @@ export const checkboxGroupProps = {
     type: Number,
     default: undefined,
   },
-  /**
-   * @zh-CN 无障碍标签，为复选组提供可访问名称（未传时回退到 i18n 默认词条）
-   * @en-US Accessibility label for the checkbox group (falls back to i18n default when not provided)
-   * @since NEXT
-   */
-  ariaLabel: {
-    type: String,
-  },
-  /**
-   * @zh-CN 辅助描述元素 id，透传到根元素的 aria-describedby，用于关联表单错误提示或辅助说明文本
-   * @en-US Described-by element id forwarded to the root element's aria-describedby, used to associate form error hints or helper text
-   * @since NEXT
-   */
-  ariaDescribedBy: {
-    type: String,
-  },
 };
 
 export type CheckboxGroupPropsT = ExtractPropTypes<typeof checkboxGroupProps>;

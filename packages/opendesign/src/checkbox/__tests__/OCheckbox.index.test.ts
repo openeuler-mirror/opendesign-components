@@ -180,4 +180,34 @@ describe('无障碍契约（ARIA）', () => {
     const input = screen.container.querySelector('input[type=checkbox]') as HTMLInputElement;
     expect(input.getAttribute('aria-label')).toBeNull();
   });
+
+  test('OCheckbox inputProps.disabled - 组件未禁用时袋内同名 key 不生效，input 状态与组件状态一致', async () => {
+    const screen = render(OCheckbox, { props: { value: 'a', inputProps: { disabled: true } } });
+    await flush();
+    const input = screen.container.querySelector('input[type=checkbox]') as HTMLInputElement;
+    expect(input.disabled).toBe(false);
+  });
+
+  test('OCheckbox inputProps.checked - 袋内同名 key 不覆盖组件选中态', async () => {
+    const screen = render(OCheckbox, { props: { value: 'a', modelValue: ['a'], inputProps: { checked: false } } });
+    await flush();
+    const input = screen.container.querySelector('input[type=checkbox]') as HTMLInputElement;
+    expect(input.checked).toBe(true);
+  });
+
+  test('OCheckbox inputProps.id - inputId prop 优先于袋内 id，label[for] 互链不断', async () => {
+    const screen = render(OCheckbox, { props: { value: 'a', inputId: 'my-cb', inputProps: { id: 'bag-id' } } });
+    await flush();
+    const label = screen.container.querySelector('.o-checkbox') as HTMLElement;
+    const input = screen.container.querySelector('input[type=checkbox]') as HTMLInputElement;
+    expect(input.id).toBe('my-cb');
+    expect(label.getAttribute('for')).toBe('my-cb');
+  });
+
+  test('OCheckbox inputProps.id - 未传 inputId 时袋内 id 作为 input id（双通道兜底）', async () => {
+    const screen = render(OCheckbox, { props: { value: 'a', inputProps: { id: 'bag-id' } } });
+    await flush();
+    const input = screen.container.querySelector('input[type=checkbox]') as HTMLInputElement;
+    expect(input.id).toBe('bag-id');
+  });
 });

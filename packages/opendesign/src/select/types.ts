@@ -2,6 +2,7 @@ import { PopupPositionT, PopupTriggerT } from '../popup';
 import { ExtractPropTypes, PropType, VNodeChild } from 'vue';
 import type { SizeT, RoundT, VariantT, Color2T } from '../_utils/types';
 import { virtualListProps } from '../virtual-list';
+import type { AttrPropsT } from '../../../_utils/types';
 
 export const OptionWidthModeTypes = ['auto', 'min-width', 'width'] as const;
 export type OptionWidthModeT = (typeof OptionWidthModeTypes)[number];
@@ -9,7 +10,7 @@ export type OptionWidthModeT = (typeof OptionWidthModeTypes)[number];
 export interface SelectOptionT {
   label: string;
   value: string | number;
-  /** 选项根元素 DOM id（OOption 上报：用户显式传入的 id prop 优先，未传则 useId 生成），
+  /** 选项根元素 DOM id（OOption 上报：用户透传 id 优先，未传则 useId 生成），
    * 供 combobox 的 aria-activedescendant 指向
    * @since NEXT
    */
@@ -135,38 +136,22 @@ export const selectProps = {
     type: String,
   },
   /**
-   * @zh-CN 无障碍标签，为主输入框与多选 tag 内联搜索框提供可访问名称（未传时回退 placeholder 文本）
-   * @en-US Accessibility label for the main input and the inline search input in multiple tag mode (falls back to the placeholder text when not provided)
+   * @zh-CN 透传给选择框输入框（主输入框与多选 tag 内联搜索框）的原生属性对象。
+   * 所有权：aria-label 未传时回退 placeholder 文本作为可访问名称；
+   * aria-invalid / aria-required / aria-describedby 等直传；
+   * role / aria-haspopup / aria-expanded / aria-controls / aria-activedescendant /
+   * aria-autocomplete / aria-disabled / readonly / value 等组件接管 key 袋内同名不生效；
+   * 其余属性组件不认识，直接透传给两个 input
+   * @en-US Attributes object forwarded to the select inputs (the main input and the
+   * inline search input in multiple tag mode). Ownership: aria-label falls back to the
+   * placeholder text when not provided; aria-invalid / aria-required / aria-describedby
+   * are passed through as-is; component-owned keys (role / aria-haspopup / aria-expanded /
+   * aria-controls / aria-activedescendant / aria-autocomplete / aria-disabled / readonly /
+   * value) do not take effect from the bag; other keys are forwarded to both inputs
    * @since NEXT
    */
-  ariaLabel: {
-    type: String,
-  },
-  /**
-   * @zh-CN 辅助描述元素 id，透传到输入框的 aria-describedby，用于关联表单错误提示/辅助文本
-   * @en-US Described-by element id forwarded to aria-describedby of the input, used to associate error hints or helper text
-   * @since NEXT
-   */
-  ariaDescribedBy: {
-    type: String,
-  },
-  /**
-   * @zh-CN 校验失败状态，透传到输入框的 aria-invalid；显式传 false（校验重新通过）也会渲染
-   * @en-US Invalid state forwarded to aria-invalid of the input; explicit false (validation passed again) is also rendered
-   * @since NEXT
-   */
-  ariaInvalid: {
-    type: [Boolean, String] as PropType<boolean | string | undefined>,
-    default: undefined, // 覆盖 Boolean 类型的隐式 false，缺省时不渲染该属性
-  },
-  /**
-   * @zh-CN 必填状态，透传到输入框的 aria-required
-   * @en-US Required state forwarded to aria-required of the input
-   * @since NEXT
-   */
-  ariaRequired: {
-    type: [Boolean, String] as PropType<boolean | string | undefined>,
-    default: undefined, // 覆盖 Boolean 类型的隐式 false，缺省时不渲染该属性
+  inputProps: {
+    type: Object as PropType<AttrPropsT>,
   },
   /**
    * @zh-CN 支持多选

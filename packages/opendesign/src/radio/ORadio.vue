@@ -69,6 +69,13 @@ const isDisabled = computed(() => {
   return radioGroupInjection?.disabled.value || propDisabled;
 });
 
+/**
+ * 组下发的 input 属性袋：独立使用（无注入）时兜底空对象。
+ * 袋内 name 已由组侧经 name 注入专门处理（:name 显式绑定在袋后接管）；
+ * id/value/disabled/checked 等组件接管 key 同样由显式绑定兜底接管，袋内同名 key 不生效。
+ */
+const injectedInputProps = computed(() => radioGroupInjection?.inputProps?.value ?? {});
+
 const onClick = (ev: Event) => {
   ev.stopPropagation();
 };
@@ -109,7 +116,10 @@ provide(radioInjectKey, {
     :for="inputId"
   >
     <div class="o-radio-wrap">
+      <!-- v-bind 展开恒在前：组件接管的 key（id/name/value/disabled/checked）显式绑定在展开之后，
+           袋内同名 key 不生效 -->
       <input
+        v-bind="injectedInputProps"
         :id="inputId"
         type="radio"
         :name="radioGroupInjection?.name.value || inputId"
