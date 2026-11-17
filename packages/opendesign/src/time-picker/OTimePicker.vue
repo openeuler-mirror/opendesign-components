@@ -337,12 +337,14 @@ defineExpose({
       show-length="never"
       :readonly="readonly"
       no-keyboard
-      role="combobox"
-      aria-haspopup="dialog"
-      :aria-expanded="isFocus"
-      :aria-label="props.ariaLabel ?? props.placeholder ?? t('timePicker.placeholder')"
-      :aria-described-by="props.ariaDescribedBy"
-      :aria-required="props.ariaRequired"
+      :input-props="{
+        role: 'combobox',
+        'aria-haspopup': 'dialog',
+        'aria-expanded': isFocus ? 'true' : 'false',
+        'aria-label': props.ariaLabel ?? props.placeholder ?? t('timePicker.placeholder'),
+        'aria-describedby': props.ariaDescribedBy,
+        'aria-required': props.ariaRequired,
+      }"
       @keydown.esc="handleCancel"
       @input="handleInput"
       @focus="onFocus"

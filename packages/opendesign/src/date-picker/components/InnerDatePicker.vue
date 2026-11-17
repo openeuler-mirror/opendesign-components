@@ -232,12 +232,14 @@ defineExpose({
     show-length="never"
     :readonly="readonly"
     no-keyboard
-    role="combobox"
-    aria-haspopup="dialog"
-    :aria-expanded="isFocus"
-    :aria-label="datePickerCtx.ariaLabel?.value ?? effectivePlaceholder"
-    :aria-described-by="datePickerCtx.ariaDescribedBy?.value"
-    :aria-required="datePickerCtx.ariaRequired?.value"
+    :input-props="{
+      role: 'combobox',
+      'aria-haspopup': 'dialog',
+      'aria-expanded': isFocus ? 'true' : 'false',
+      'aria-label': datePickerCtx.ariaLabel?.value ?? effectivePlaceholder,
+      'aria-describedby': datePickerCtx.ariaDescribedBy?.value,
+      'aria-required': datePickerCtx.ariaRequired?.value,
+    }"
     @keydown.esc="handleCancel"
     @input="handleInput"
     @focus="onFocus"

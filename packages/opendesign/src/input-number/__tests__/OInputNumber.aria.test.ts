@@ -1,8 +1,8 @@
 /**
  * OInputNumber ARIA 无障碍契约测试。
  *
- * 覆盖：原生 input 的可访问名称与值域镜像（aria-valuemin/max）、
- * 增减控制按钮的可访问名称与禁用镜像。
+ * 覆盖：inputProps 对象 prop 转发到原生 input、
+ * 增减控制按钮的可访问名称与禁用镜像（aria-valuemin/max 见 index 测试）。
  */
 import { test, expect, describe } from 'vitest';
 import { render } from 'vitest-browser-vue';
@@ -10,8 +10,8 @@ import OInputNumber from '../OInputNumber.vue';
 import { flush } from '../../../__tests__/_helpers/dom';
 
 describe('ARIA — OInputNumber', () => {
-  test('ariaLabel 透传到原生 input，未传时无属性', async () => {
-    const screen = render(OInputNumber, { props: { modelValue: 5, ariaLabel: '数量' } });
+  test('inputProps 袋内属性转发到原生 input，未传时无属性', async () => {
+    const screen = render(OInputNumber, { props: { modelValue: 5, inputProps: { 'aria-label': '数量' } } });
     await flush();
     const input = screen.container.querySelector('input') as HTMLInputElement;
     expect(input.getAttribute('aria-label')).toBe('数量');
