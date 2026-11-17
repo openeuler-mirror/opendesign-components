@@ -3,6 +3,7 @@ import { ExtractPropTypes, PropType } from 'vue';
 import { PopupPositionT, PopupTriggerT } from '../popup';
 import { inputProps } from '../input';
 import { selectProps } from '../select';
+import type { AttrPropsT } from '../../../_utils/types';
 
 /**
  * @zh-CN 禁用小时的判断函数，返回被禁用的小时数组
@@ -34,29 +35,22 @@ export const timePickerProps = {
   noResponsive,
   optionTitle,
   /**
-   * @zh-CN 无障碍标签，为输入框提供可访问名称（未传时回退占位文本；区间选择器未传时开始/结束分别回退各自占位文本）
-   * @en-US Accessibility label for the input (falls back to the placeholder text when not provided; for range pickers, the start/end inputs fall back to their own placeholders respectively)
+   * @zh-CN 收拢透传给内部输入框的 DOM 属性（aria-*、name、maxlength 等），
+   * 如 { 'aria-label': '开始时间', 'aria-describedby': 'time-error' }。
+   * 所有权矩阵：
+   * - 组件提供默认值的 key（用户 key 优先，没传时组件填默认）：
+   *   aria-label 未传时回退 placeholder，再未传回退 i18n 默认词条
+   *   （区间选择器开始/结束输入框各自回退各自占位）；
+   * - 组件接管的 key（同名 key 不生效，模板上显式绑定在 v-bind 展开之后）：
+   *   role（combobox）、aria-haspopup、aria-expanded（跟随展开状态）；
+   *   id 走 inputId 一等 prop；
+   * - 其余 key 是组件不认识的属性，原样透传给内部 input。
+   * @en-US DOM attributes forwarded to the inner input (aria-*, name, maxlength, etc.),
+   * e.g. { 'aria-label': 'start time', 'aria-describedby': 'time-error' }.
    * @since NEXT
    */
-  ariaLabel: {
-    type: String,
-  },
-  /**
-   * @zh-CN 辅助描述元素 id，透传到输入框的 aria-describedby，用于关联表单错误提示/辅助文本
-   * @en-US Described-by element id forwarded to aria-describedby of the input, used to associate error hints or helper text
-   * @since NEXT
-   */
-  ariaDescribedBy: {
-    type: String,
-  },
-  /**
-   * @zh-CN 必填状态，透传到输入框的 aria-required
-   * @en-US Required state forwarded to aria-required of the input
-   * @since NEXT
-   */
-  ariaRequired: {
-    type: [Boolean, String] as PropType<boolean | string | undefined>,
-    default: undefined, // 覆盖 Boolean 类型的隐式 false，缺省时不渲染该属性
+  inputProps: {
+    type: Object as PropType<AttrPropsT>,
   },
   /**
    * @zh-CN 时间格式
@@ -202,9 +196,7 @@ const {
   disabledSeconds,
   minTime,
   maxTime,
-  ariaLabel,
-  ariaDescribedBy,
-  ariaRequired,
+  inputProps: timeInputProps,
 } = timePickerProps;
 
 export type TimePickerPropsT = ExtractPropTypes<typeof timePickerProps>;
@@ -219,9 +211,7 @@ export const timeRangePickerProps = {
   variant,
   noResponsive,
   optionTitle,
-  ariaLabel,
-  ariaDescribedBy,
-  ariaRequired,
+  inputProps: timeInputProps,
   format,
   trigger,
   clearable,

@@ -79,8 +79,8 @@ describe('ARIA — 评分', () => {
     expect(root.getAttribute('aria-label')).toBeTruthy();
   });
 
-  test('ariaLabel 显式传入时覆盖默认词条', async () => {
-    const screen = render(ORate, { props: { modelValue: 3, count: 5, ariaLabel: '商品评分' } });
+  test('aria-label 透传时覆盖默认词条', async () => {
+    const screen = render(ORate, { props: { modelValue: 3, count: 5 }, attrs: { 'aria-label': '商品评分' } });
     await flush();
     const root = screen.container.querySelector('.o-rate') as HTMLElement;
     expect(root.getAttribute('aria-label')).toBe('商品评分');

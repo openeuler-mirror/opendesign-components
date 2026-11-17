@@ -171,6 +171,13 @@ describe('ARIA — 时间列', () => {
     const dialog = document.querySelector('.o-popup[role="dialog"]');
     expect(dialog).not.toBeNull();
   });
+
+  test('弹层面板带可访问名称（aria-label），读屏可感知用途', async () => {
+    await renderAndOpen();
+    const dialog = document.querySelector('.o-popup[role=dialog]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.getAttribute('aria-label')).toBeTruthy();
+  });
 });
 
 describe('ARIA — 输入框可访问名称与表单状态', () => {
@@ -179,22 +186,22 @@ describe('ARIA — 输入框可访问名称与表单状态', () => {
   });
   afterEach(cleanupBodyPopups);
 
-  test('OTimePicker ariaLabel - 显式传入时 input 渲染 aria-label', async () => {
-    const screen = render(OTimePicker, { props: { ariaLabel: '开始时间' } });
+  test('OTimePicker inputProps - 袋内 aria-label key 优先渲染', async () => {
+    const screen = render(OTimePicker, { props: { placeholder: '请选择时间', inputProps: { 'aria-label': '开始时间' } } });
     await flush();
     const input = screen.container.querySelector('.o_input-input') as HTMLElement;
     expect(input.getAttribute('aria-label')).toBe('开始时间');
   });
 
-  test('OTimePicker ariaLabel - 未传时回退 placeholder 文本', async () => {
+  test('OTimePicker aria-label - 未传时回退 placeholder 文本', async () => {
     const screen = render(OTimePicker, { props: { placeholder: '请选择时间' } });
     await flush();
     const input = screen.container.querySelector('.o_input-input') as HTMLElement;
     expect(input.getAttribute('aria-label')).toBe('请选择时间');
   });
 
-  test('OTimePicker ariaDescribedBy - 传入时透传 input aria-describedby，未传不渲染', async () => {
-    const withId = render(OTimePicker, { props: { ariaDescribedBy: 'time-error' } });
+  test('OTimePicker inputProps - 袋内 aria-describedby 透传，未传不渲染', async () => {
+    const withId = render(OTimePicker, { props: { inputProps: { 'aria-describedby': 'time-error' } } });
     await flush();
     const withInput = withId.container.querySelector('.o_input-input') as HTMLElement;
     expect(withInput.getAttribute('aria-describedby')).toBe('time-error');
@@ -205,8 +212,8 @@ describe('ARIA — 输入框可访问名称与表单状态', () => {
     expect(withoutInput.getAttribute('aria-describedby')).toBeNull();
   });
 
-  test('OTimePicker ariaRequired - 传入 true 时 input 渲染 aria-required', async () => {
-    const screen = render(OTimePicker, { props: { ariaRequired: true } });
+  test('OTimePicker inputProps - 袋内 aria-required 透传', async () => {
+    const screen = render(OTimePicker, { props: { inputProps: { 'aria-required': true } } });
     await flush();
     const input = screen.container.querySelector('.o_input-input') as HTMLElement;
     expect(input.getAttribute('aria-required')).toBe('true');
@@ -227,21 +234,21 @@ describe('ARIA — OTimeRangePicker 输入框可访问名称与表单状态', ()
     return { start: inputs[0] as HTMLElement, end: inputs[1] as HTMLElement };
   };
 
-  test('OTimeRangePicker ariaLabel - 显式传入时开始与结束输入框共用可访问名称', async () => {
-    const { start, end } = await renderRange({ ariaLabel: '服务时段' });
+  test('OTimeRangePicker inputProps - 袋内 aria-label key 优先，开始与结束输入框共用', async () => {
+    const { start, end } = await renderRange({ inputProps: { 'aria-label': '服务时段' } });
     expect(start.getAttribute('aria-label')).toBe('服务时段');
     expect(end.getAttribute('aria-label')).toBe('服务时段');
   });
 
-  test('OTimeRangePicker ariaLabel - 未传时开始/结束分别回退各自占位文本', async () => {
+  test('OTimeRangePicker aria-label - 未传时开始/结束分别回退各自占位文本', async () => {
     const { start, end } = await renderRange();
     expect(start.getAttribute('aria-label')).toBe(start.getAttribute('placeholder'));
     expect(end.getAttribute('aria-label')).toBe(end.getAttribute('placeholder'));
     expect(start.getAttribute('aria-label')).not.toBe(end.getAttribute('aria-label'));
   });
 
-  test('OTimeRangePicker ariaDescribedBy/ariaRequired - 透传到开始与结束输入框', async () => {
-    const { start, end } = await renderRange({ ariaDescribedBy: 'range-error', ariaRequired: true });
+  test('OTimeRangePicker inputProps - 袋内 aria-describedby/aria-required 透传到开始与结束输入框', async () => {
+    const { start, end } = await renderRange({ inputProps: { 'aria-describedby': 'range-error', 'aria-required': true } });
     for (const input of [start, end]) {
       expect(input.getAttribute('aria-describedby')).toBe('range-error');
       expect(input.getAttribute('aria-required')).toBe('true');

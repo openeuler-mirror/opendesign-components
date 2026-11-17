@@ -93,6 +93,23 @@ watch(
 );
 
 const isFocus = ref(false);
+
+/**
+ * 输入框 DOM 属性袋：用户 inputProps（经 datePickerCtx 注入）透传 + ②类 aria-label 兜底
+ * （用户 key 优先，未传时回退占位文本）；
+ * role/aria-haspopup/aria-expanded 是组件接管的 key，显式绑定在用户袋展开之后，袋内同名 key 不生效
+ */
+const effectiveInputProps = computed(() => {
+  const bag = datePickerCtx.inputProps?.value ?? {};
+  return {
+    ...bag,
+    role: 'combobox',
+    'aria-haspopup': 'dialog',
+    'aria-expanded': isFocus.value ? 'true' : 'false',
+    'aria-label': (bag['aria-label'] as string | undefined) ?? effectivePlaceholder.value,
+  };
+});
+
 watch(isFocus, (newVal, oldVal) => {
   if (!newVal && oldVal) {
     tempInputValue.value = modelValue.value ? dayjs(modelValue.value).format(effectiveFormat.value) : '';
@@ -232,14 +249,7 @@ defineExpose({
     show-length="never"
     :readonly="readonly"
     no-keyboard
-    :input-props="{
-      role: 'combobox',
-      'aria-haspopup': 'dialog',
-      'aria-expanded': isFocus ? 'true' : 'false',
-      'aria-label': datePickerCtx.ariaLabel?.value ?? effectivePlaceholder,
-      'aria-describedby': datePickerCtx.ariaDescribedBy?.value,
-      'aria-required': datePickerCtx.ariaRequired?.value,
-    }"
+    :input-props="effectiveInputProps"
     @keydown.esc="handleCancel"
     @input="handleInput"
     @focus="onFocus"

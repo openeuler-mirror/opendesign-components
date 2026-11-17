@@ -12,7 +12,7 @@ export type TimePickerComputedOptions = {
 export type TimePickerCtx = ToRefs<
   Omit<
     TimePickerPropsT,
-    'placeholder' | 'inputId' | 'color' | 'variant' | 'optionTitle' | 'clearable' | 'trigger' | 'unmountOnHide' | 'disabled' | 'size' | 'round'
+    'placeholder' | 'inputId' | 'inputProps' | 'color' | 'variant' | 'optionTitle' | 'clearable' | 'trigger' | 'unmountOnHide' | 'disabled' | 'size' | 'round'
   >
 > & {
   isRange?: Ref<boolean>;

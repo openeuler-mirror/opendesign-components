@@ -83,6 +83,20 @@ const {
 
 const { t } = useI18n();
 const { isPhonePad } = useScreen();
+
+/**
+ * 开始/结束输入框 DOM 属性袋：同一个 inputProps 透传（与原平铺语义等价），
+ * ②类 aria-label 兜底各自拼各自占位（用户 key 优先，未传时回退 placeholderStart/End，再未传回退 i18n 词条）
+ */
+const effectiveStartInputProps = computed(() => ({
+  ...props.inputProps,
+  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) ?? props.placeholderStart ?? t('dateRangePicker.placeholderStart'),
+}));
+
+const effectiveEndInputProps = computed(() => ({
+  ...props.inputProps,
+  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) ?? props.placeholderEnd ?? t('dateRangePicker.placeholderEnd'),
+}));
 const isResponding = computed(() => !props.noResponsive && isPhonePad.value);
 
 const toDisplayStr = (ts: number | undefined) => (ts ? (parseValue(ts)?.format(props.format) ?? '') : '');
@@ -208,11 +222,7 @@ defineExpose({
       :disabled="disabled"
       :readonly="readonly"
       :placeholder="props.placeholderStart ?? t('dateRangePicker.placeholderStart')"
-      :input-props="{
-        'aria-label': props.ariaLabel ?? props.placeholderStart ?? t('dateRangePicker.placeholderStart'),
-        'aria-describedby': props.ariaDescribedBy,
-        'aria-required': props.ariaRequired,
-      }"
+      :input-props="effectiveStartInputProps"
       :max-length="props.format.length"
       :input-on-outlimit="false"
       show-length="never"
@@ -243,11 +253,7 @@ defineExpose({
       :disabled="disabled"
       :readonly="readonly"
       :placeholder="props.placeholderEnd ?? t('dateRangePicker.placeholderEnd')"
-      :input-props="{
-        'aria-label': props.ariaLabel ?? props.placeholderEnd ?? t('dateRangePicker.placeholderEnd'),
-        'aria-describedby': props.ariaDescribedBy,
-        'aria-required': props.ariaRequired,
-      }"
+      :input-props="effectiveEndInputProps"
       :max-length="props.format.length"
       :input-on-outlimit="false"
       show-length="never"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, useAttrs } from 'vue';
 
 import { OPopover } from '../popover';
 import { rateProps } from './types';
@@ -10,8 +10,11 @@ import { useI18n } from '../locale';
 
 const props = defineProps(rateProps);
 
-// 评分组可访问名称：显式 ariaLabel 优先，未传回退 i18n 默认词条（与 ORadioGroup 同构）
+const attrs = useAttrs();
 const { t } = useI18n();
+
+// 评分组可访问名称：用户透传 aria-label 优先，未传回退 i18n 默认词条
+const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('rate.group'));
 
 const emits = defineEmits<{
   (e: 'update:modelValue', val: number): void;
@@ -94,7 +97,7 @@ const showLabel = computed(() => {
   <div
     class="o-rate"
     role="radiogroup"
-    :aria-label="props.ariaLabel ?? t('rate.group')"
+    :aria-label="ariaLabel"
     :class="[`o-rate-${props.color}`, `o-rate-${props.size || defaultSize}`, { 'o-rate-readonly': props.readonly }]"
     @mouseleave="resetHoverIndex"
   >

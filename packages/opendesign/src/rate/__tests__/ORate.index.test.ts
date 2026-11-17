@@ -27,21 +27,21 @@ describe('静态契约（按 types.ts 属性）', () => {
   test('ORate defaultValue - 默认 0', async () => {
     const screen = render(ORate, {});
     await flush();
-    const fullItems = screen.container.querySelectorAll('.o-rate-item-status-full');
+    const fullItems = screen.container.querySelectorAll('.o-rate-item.is-full');
     expect(fullItems.length).toBe(0);
   });
 
   test('ORate defaultValue=3 - 3 个 full 状态', async () => {
     const screen = render(ORate, { props: { defaultValue: 3 } });
     await flush();
-    const fullItems = screen.container.querySelectorAll('.o-rate-item-status-full');
+    const fullItems = screen.container.querySelectorAll('.o-rate-item.is-full');
     expect(fullItems.length).toBe(3);
   });
 
   test('ORate modelValue - 受控模式', async () => {
     const screen = render(ORate, { props: { modelValue: 2 } });
     await flush();
-    const fullItems = screen.container.querySelectorAll('.o-rate-item-status-full');
+    const fullItems = screen.container.querySelectorAll('.o-rate-item.is-full');
     expect(fullItems.length).toBe(2);
   });
 
@@ -60,9 +60,9 @@ describe('静态契约（按 types.ts 属性）', () => {
   test('ORate allowHalf=true - 支持半选', async () => {
     const screen = render(ORate, { props: { allowHalf: true, defaultValue: 2.5 } });
     await flush();
-    const halfItems = screen.container.querySelectorAll('.o-rate-item-status-half');
+    const halfItems = screen.container.querySelectorAll('.o-rate-item.is-half');
     expect(halfItems.length).toBe(1);
-    const fullItems = screen.container.querySelectorAll('.o-rate-item-status-full');
+    const fullItems = screen.container.querySelectorAll('.o-rate-item.is-full');
     expect(fullItems.length).toBe(2);
   });
 
@@ -121,7 +121,7 @@ describe('视觉契约（双主题 light / dark）', () => {
     test(`ORate @${theme} - full 状态图标有颜色`, async () => {
       const screen = render(ORate, { props: { defaultValue: 3 } });
       await flush();
-      const fullItem = screen.container.querySelector('.o-rate-item-status-full') as HTMLElement;
+      const fullItem = screen.container.querySelector('.o-rate-item.is-full') as HTMLElement;
       paintThemed(screen.container, theme, fullItem);
       expect(getComputedStyle(fullItem).color).toBeTruthy();
     });
