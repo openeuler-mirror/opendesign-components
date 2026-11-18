@@ -42,5 +42,12 @@ export type ColorT = (typeof ColorTypes)[number];
 export const Color2Types = ['normal', 'success', 'warning', 'danger'] as const;
 export type Color2T = (typeof ColorTypes)[number];
 
+/**
+ * 组件透传属性袋的公共值类型：DOM 原生属性（id / aria-* / title / name 等）的取值域。
+ * 打包类对象 prop（inputProps / thumbProps / tablistProps / contentProps 等）统一以此为值域声明。
+ * @since NEXT
+ */
+export type AttrPropsT = Record<string, string | number | boolean | undefined>;
+
 export type ComponentElement = string | ComponentPublicInstance | HTMLElement | null;
 export type VueElementRef = Ref<ComponentElement> | ComponentElement;
