@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CSSProperties, nextTick, onMounted, onUnmounted, provide, ref, shallowRef, toRef } from 'vue';
+import { CSSProperties, computed, nextTick, onMounted, onUnmounted, provide, ref, shallowRef, toRef, useAttrs } from 'vue';
 import { anchorProps, type AnchorContainerT } from './types';
 import { anchorInjectKey } from './provide';
 import { isString, isUndefined, isWindow, isCurrentPageLink } from '../_utils/is';
@@ -10,8 +10,11 @@ import { useI18n } from '../locale';
 
 const props = defineProps(anchorProps);
 
-// 锚点导航可访问名称：显式 ariaLabel 优先，未传回退 i18n 默认词条（landmark 需名称才可被读屏区分）
+const attrs = useAttrs();
+
+// 锚点导航可访问名称：不声明 ariaLabel prop，用户透传 aria-label 优先，未传回退 i18n 默认词条（landmark 需名称才可被读屏区分）
 const { t } = useI18n();
+const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('anchor.group'));
 
 const emits = defineEmits<{
   /**
@@ -356,7 +359,7 @@ onUnmounted(() => {
   <div
     ref="anchorRef"
     role="navigation"
-    :aria-label="props.ariaLabel ?? t('anchor.group')"
+    :aria-label="ariaLabel"
     :class="['o-anchor', `o-anchor-${props.layout}`, `o-anchor-${props.size}`, isAnchorStickying && `o-anchor-stickying`]"
   >
     <div v-if="props.layout === 'v'" class="o-anchor-line">

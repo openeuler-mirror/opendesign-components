@@ -58,8 +58,8 @@ describe('ARIA — 分页导航', () => {
     expect(page.value).toBe(3);
   });
 
-  test('ariaLabel 显式传入时覆盖默认词条', async () => {
-    const screen = render(OPagination, { props: { total: 50, pageSize: 10, ariaLabel: '搜索结果分页' } });
+  test('aria-label 透传时覆盖默认词条', async () => {
+    const screen = render(OPagination, { props: { total: 50, pageSize: 10 }, attrs: { 'aria-label': '搜索结果分页' } });
     await flush();
     const nav = screen.container.querySelector('.o-pagination') as HTMLElement;
     expect(nav.getAttribute('aria-label')).toBe('搜索结果分页');

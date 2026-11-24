@@ -133,23 +133,35 @@ describe('ARIA — tab 与 panel 双向关联', () => {
     expect(nav?.getAttribute('role')).toBe('tab');
   });
 
-  test('未传 ariaLabel 时 tablist 回退 i18n 默认词条，显式传入时覆盖', async () => {
-    const renderTab = (ariaLabel?: string) => {
-      const screen = render(OTab, {
-        props: { modelValue: '1', ...(ariaLabel ? { ariaLabel } : {}) },
+  test('未传 aria-label 时 tablist 回退 i18n 默认词条，tablistProps 内 key 优先', async () => {
+    const renderTab = (tablistProps?: Record<string, string>) => {
+      return render(OTab, {
+        props: { modelValue: '1', ...(tablistProps ? { tablistProps } : {}) },
         slots: { default: () => [h(OTabPane, { value: '1', label: 'T1' })] },
       });
-      return screen;
     };
     // 未传：回退 i18n 默认名（tablist 不再是无名单选组）
     const bare = renderTab();
     await flush();
     const bareList = bare.container.querySelector('.o-tab-navs') as HTMLElement;
     expect(bareList.getAttribute('aria-label')).toBeTruthy();
-    // 显式传入：覆盖
-    const explicit = renderTab('视图切换');
+    // 显式传入：覆盖兜底词条
+    const explicit = renderTab({ 'aria-label': '视图切换' });
     await flush();
     const explicitList = explicit.container.querySelector('.o-tab-navs') as HTMLElement;
     expect(explicitList.getAttribute('aria-label')).toBe('视图切换');
+  });
+
+  test('tablistProps 长尾 key（aria-orientation）透传落在 tablist 元素上', async () => {
+    const screen = render(OTab, {
+      props: { modelValue: '1', tablistProps: { 'aria-orientation': 'horizontal' } },
+      slots: { default: () => [h(OTabPane, { value: '1', label: 'T1' })] },
+    });
+    await flush();
+    const tablist = screen.container.querySelector('.o-tab-navs') as HTMLElement;
+    expect(tablist.getAttribute('aria-orientation')).toBe('horizontal');
+    // 长尾 key 只落 tablist，不落无 role 的组件根元素
+    const root = screen.container.querySelector('.o-tab') as HTMLElement;
+    expect(root.getAttribute('aria-orientation')).toBeNull();
   });
 });

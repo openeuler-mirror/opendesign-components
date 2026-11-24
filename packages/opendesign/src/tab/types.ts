@@ -1,5 +1,6 @@
 import { ExtractPropTypes, PropType } from 'vue';
 import type { RoundT, SizeT } from '../_utils/types';
+import type { AttrPropsT } from '../../../_utils/types';
 
 export const TabVariantTypes = ['solid', 'text', 'button'] as const;
 export type TabVariantT = (typeof TabVariantTypes)[number];
@@ -104,27 +105,24 @@ export const tabProps = {
     type: [String, Array, Object] as PropType<string | { [k: string]: boolean } | Array<{ [k: string]: boolean } | string>>,
   },
   /**
-   * @zh-CN 无障碍标签，为页签列表（role=tablist）提供可访问名称（未传时回退 i18n 默认词条）
-   * @en-US Accessibility label for the tab list (role=tablist; falls back to i18n default when not provided)
+   * @zh-CN 透传给页签列表（role=tablist 元素，位于组件根之下两层）的 DOM 属性，
+   * 如 { 'aria-label': '视图切换', 'aria-orientation': 'horizontal' }。
+   * 所有权矩阵：
+   * - 组件提供默认值的 key（用户 key 优先，没传时组件填默认）：aria-label 未传时组件兜 i18n「页签」；
+   * - 组件接管的 key（同名 key 不生效，模板上显式绑定在 v-bind 展开之后）：
+   *   role、aria-selected、aria-disabled、aria-controls 等组件派生绑定；
+   * - 其余 key 是组件不认识的属性，原样透传到页签列表元素。
+   * @en-US DOM attributes forwarded to the tab list (role=tablist element, two levels below the component root).
    * @since NEXT
    */
-  ariaLabel: {
-    type: String,
+  tablistProps: {
+    type: Object as PropType<AttrPropsT>,
   },
 };
 
 export type TabPropsT = ExtractPropTypes<typeof tabProps>;
 
 export const tabPaneProps = {
-  /**
-   * @zh-CN 页签面板 DOM id，未传时由内部自动生成；对应 nav 的 DOM id 派生为 `` `${id}-nav` ``
-   * @en-US DOM id of the tab panel, auto-generated internally when absent; the DOM id of the corresponding nav is derived as `` `${id}-nav` ``
-   * @since NEXT
-   */
-  id: {
-    type: String,
-    default: undefined,
-  },
   /**
    * @zh-CN 页签值
    * @en-US Tab value

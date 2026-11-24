@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, inject, ref, useId, useSlots, watch } from 'vue';
+import { computed, getCurrentInstance, inject, ref, useAttrs, useId, useSlots, watch } from 'vue';
 
 import { isUndefined } from '../_utils/is';
 import { log } from '../_utils/log';
@@ -16,6 +16,7 @@ const runtimeSlots = useSlots();
 const tabInjection = inject(tabInjectKey);
 
 const instance = getCurrentInstance()!;
+const attrs = useAttrs();
 if (isUndefined(props.value) && isUndefined(props.label)) {
   log.warn('OTabPane is missing prop: value or label');
 }
@@ -23,14 +24,14 @@ const paneKey = computed(() => {
   return props.value ?? props.label ?? instance?.uid ?? Math.random();
 });
 
-/** 内部自动生成的页签面板 DOM id（SSR 友好），用户未传 id prop 时兜底 */
+/** 内部自动生成的页签面板 DOM id（SSR 友好），用户未透传 id 时兜底 */
 const autoId = useId();
 
 /**
  * @description 页签面板 DOM id，供对应 nav 的 aria-controls 引用（SSR 友好）；nav 的 DOM id 为 `${paneId}-nav`，供 pane 的 aria-labelledby 引用
- * 用户传入 id prop 时优先采用，保证 pane / nav / aria 双向关联三侧同源；声明为 prop 后 id 脱离 fallthrough 链，模板绑定成为唯一出口
+ * 用户透传 id（attrs 原样反射）时优先采用，保证 pane / nav / aria 双向关联三侧同源
  */
-const paneId = computed(() => props.id ?? autoId);
+const paneId = computed(() => (attrs.id as string | undefined) ?? autoId);
 
 const registerSelf = () => {
   tabInjection?.addChild({

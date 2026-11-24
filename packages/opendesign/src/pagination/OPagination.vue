@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useAttrs, watch } from 'vue';
 import { getPagerList, PagerItemT, getSizeOptions } from './pagination';
 import { OPopover } from '../popover';
 import { OInputNumber } from '../input-number';
@@ -27,6 +27,11 @@ const emits = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+const attrs = useAttrs();
+
+// 分页导航可访问名称：不声明 ariaLabel prop，用户透传 aria-label 优先，未传回退 i18n 默认词条
+const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('pagination.nav'));
 
 const simpleLayout = ['pager'];
 const pages = ref<ReturnType<typeof getPagerList>>([]);
@@ -189,7 +194,7 @@ defineExpose({
 <template>
   <div
     role="navigation"
-    :aria-label="props.ariaLabel ?? t('pagination.nav')"
+    :aria-label="ariaLabel"
     class="o-pagination"
     :class="[`o-pagination-${props.variant}`, round.class.value, { 'o-pagination-ly-simple': props.simple }]"
     :style="round.style.value"
