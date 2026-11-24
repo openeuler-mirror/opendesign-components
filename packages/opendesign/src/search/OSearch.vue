@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch, type ComponentPublicInstance, nextTick } from 'vue';
+import { computed, ref, watch, type ComponentPublicInstance, nextTick, useAttrs } from 'vue';
 import { OSelect } from '../select';
 import { OOption } from '../option';
 import { OInput } from '../input';
@@ -14,8 +14,10 @@ import { searchProps } from './types';
 
 const props = defineProps(searchProps);
 
-// 搜索地标可访问名称：显式 ariaLabel 优先，未传回退 i18n 默认词条
+// 搜索地标可访问名称：用户透传 aria-label 优先，未传回退 i18n 默认词条
 const { t } = useI18n();
+const attrs = useAttrs();
+const searchAriaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('search.group'));
 
 const emits = defineEmits<{
   /**
@@ -251,7 +253,7 @@ watch(selectedValOfSuffix, (val?: string) => {
 <template>
   <div
     role="search"
-    :aria-label="props.ariaLabel ?? t('search.group')"
+    :aria-label="searchAriaLabel"
     class="o-search"
     :class="[{ 'o-search-with-prefix': showPrefixSelect, 'o-search-with-suffix': showSuffixSelect }, `o-search-${props.size}`]"
   >

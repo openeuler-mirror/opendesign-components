@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import type { AttrPropsT } from '../../../_utils/types';
 import { badgeProps } from './types';
 
 import { isNumber } from '../_utils/is';
@@ -13,9 +14,18 @@ const props = defineProps(badgeProps);
 const hasCountText = computed(() => isNumber(props.value) && !props.dot);
 
 /**
- * @description 无障碍标签：ariaLabel prop 优先透传（各模式均生效），dot 模式缺省回退 'new'
+ * @description 徽标内容元素（sup）的原生属性袋：aria-label 从展开中剔除只走下方兜底 computed
+ * （有组件默认值的 key 不与裸展开并存）；其余属性组件不认识，原样透传给 sup
  */
-const badgeAriaLabel = computed(() => props.ariaLabel || (props.dot ? 'new' : undefined));
+const supAttrs = computed(() => {
+  const { 'aria-label': _drop, ...rest } = props.contentProps ?? ({} as AttrPropsT);
+  return rest;
+});
+
+/**
+ * @description 无障碍标签：袋内 aria-label key 优先（空串按未传取默认兜底，维持 ||），dot 模式缺省回退 'new'
+ */
+const badgeAriaLabel = computed(() => (props.contentProps?.['aria-label'] as string | undefined) || (props.dot ? 'new' : undefined));
 
 const content = computed(() => {
   if (props.dot) {
@@ -44,6 +54,7 @@ const style = computed(() => {
     <sup
       class="o-badge-content"
       :style="style"
+      v-bind="supAttrs"
       :role="hasCountText ? 'status' : undefined"
       :aria-live="hasCountText ? 'polite' : undefined"
       :aria-label="badgeAriaLabel"

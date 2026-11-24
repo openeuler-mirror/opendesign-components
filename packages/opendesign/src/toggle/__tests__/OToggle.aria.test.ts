@@ -79,26 +79,30 @@ describe('ARIA — OToggle', () => {
     expect(el.getAttribute('aria-pressed')).toBeNull();
   });
 
-  test('ariaLabel 提供可访问名称，未传时无该属性；父级持语义时让位不输出', async () => {
-    // 独立使用：名称生效
-    const screen = render(OToggle, { props: { ariaLabel: '全选' } });
+  test('透传 aria-label 提供可访问名称，未传时无该属性；父级持语义时让位可被透传覆盖（已知边界）', async () => {
+    // 独立使用：透传名称生效
+    const screen = render(OToggle, { attrs: { 'aria-label': '全选' } });
     await flush();
     const el = screen.container.querySelector('.o-toggle') as HTMLElement;
     expect(el.getAttribute('aria-label')).toBe('全选');
 
-    // 未传：无属性
+    // 未传：无属性（无兜底）
     const bare = render(OToggle, { props: {} });
     await flush();
     const bareEl = bare.container.querySelector('.o-toggle') as HTMLElement;
     expect(bareEl.getAttribute('aria-label')).toBeNull();
 
-    // 父级持语义：随 role 一起让位
+    // 父级持语义：role/aria-pressed 仍随组件让位不输出（组件接管的 key 不受影响）；
+    // aria-label 的「不输出」降级为默认行为，用户显式透传同名属性覆盖模板的 undefined
+    // 绑定落在根 div 上（Vue 透传固有覆盖，label 内部无 role 基本不起作用，已知边界）
     const nested = render(OCheckbox, {
       props: { value: 1, modelValue: [1] },
-      slots: { checkbox: ({ checked }: { checked: boolean }) => h(OToggle, { checked, ariaLabel: '全选' }) },
+      slots: { checkbox: ({ checked }: { checked: boolean }) => h(OToggle, { checked, 'aria-label': '全选' }) },
     });
     await flush();
     const nestedEl = nested.container.querySelector('.o-toggle') as HTMLElement;
-    expect(nestedEl.getAttribute('aria-label')).toBeNull();
+    expect(nestedEl.getAttribute('aria-label')).toBe('全选');
+    expect(nestedEl.getAttribute('role')).toBeNull();
+    expect(nestedEl.getAttribute('aria-pressed')).toBeNull();
   });
 });

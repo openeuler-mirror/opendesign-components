@@ -166,14 +166,20 @@ describe('无障碍契约（ARIA）', () => {
     expect(sup.getAttribute('aria-label')).toBe('new');
   });
 
-  test('OBadge aria-label - dot 模式使用自定义 ariaLabel prop', async () => {
-    const screen = render(OBadge, { props: { dot: true, ariaLabel: '未读消息' }, slots: { default: () => 'B' } });
+  test('OBadge contentProps - dot 模式袋内 aria-label key 优先于默认兜底值', async () => {
+    const screen = render(OBadge, { props: { dot: true, contentProps: { 'aria-label': '未读消息' } }, slots: { default: () => 'B' } });
     const sup = screen.container.querySelector('.o-badge-content') as HTMLElement;
     expect(sup.getAttribute('aria-label')).toBe('未读消息');
   });
 
-  test('OBadge aria-label - 计数模式 ariaLabel 透传覆盖播报名', async () => {
-    const screen = render(OBadge, { props: { value: 5, ariaLabel: 'x' }, slots: { default: () => 'B' } });
+  test('OBadge contentProps - 袋内 aria-label 空串按未传处理，取默认兜底值（裁决维持 ||）', async () => {
+    const screen = render(OBadge, { props: { dot: true, contentProps: { 'aria-label': '' } }, slots: { default: () => 'B' } });
+    const sup = screen.container.querySelector('.o-badge-content') as HTMLElement;
+    expect(sup.getAttribute('aria-label')).toBe('new');
+  });
+
+  test('OBadge contentProps - 计数模式袋内 aria-label 覆盖播报名', async () => {
+    const screen = render(OBadge, { props: { value: 5, contentProps: { 'aria-label': 'x' } }, slots: { default: () => 'B' } });
     const sup = screen.container.querySelector('.o-badge-content') as HTMLElement;
     expect(sup.getAttribute('aria-label')).toBe('x');
   });
@@ -185,12 +191,31 @@ describe('无障碍契约（ARIA）', () => {
     expect(sup.getAttribute('aria-live')).toBeNull();
   });
 
-  test('OBadge aria-label - content 插槽图标徽标时 ariaLabel 生效', async () => {
+  test('OBadge contentProps - content 插槽图标徽标时袋内 aria-label 生效', async () => {
     const screen = render(OBadge, {
-      props: { ariaLabel: 'hot' },
+      props: { contentProps: { 'aria-label': 'hot' } },
       slots: { default: () => 'B', content: () => h('i', { class: 'o-icon-demo' }) },
     });
     const sup = screen.container.querySelector('.o-badge-content') as HTMLElement;
     expect(sup.getAttribute('aria-label')).toBe('hot');
+  });
+
+  test('OBadge contentProps - 未建模属性（title）直落 sup 元素', async () => {
+    const screen = render(OBadge, { props: { value: 5, contentProps: { title: '徽标提示' } }, slots: { default: () => 'B' } });
+    const sup = screen.container.querySelector('.o-badge-content') as HTMLElement;
+    expect(sup.getAttribute('title')).toBe('徽标提示');
+  });
+
+  test('OBadge contentProps - 组件接管的 key（role/aria-live）袋内同名不生效', async () => {
+    // 计数模式：role/aria-live 由组件跟随计数状态输出，袋内同名 key 被丢弃
+    const counted = render(OBadge, { props: { value: 5, contentProps: { role: 'alert', 'aria-live': 'assertive' } }, slots: { default: () => 'B' } });
+    const countedSup = counted.container.querySelector('.o-badge-content') as HTMLElement;
+    expect(countedSup.getAttribute('role')).toBe('status');
+    expect(countedSup.getAttribute('aria-live')).toBe('polite');
+
+    // 非计数模式：组件输出 undefined（抹掉袋内同名 key），DOM 上无该属性
+    const plain = render(OBadge, { props: { value: 'New', contentProps: { role: 'alert' } }, slots: { default: () => 'B' } });
+    const plainSup = plain.container.querySelector('.o-badge-content') as HTMLElement;
+    expect(plainSup.getAttribute('role')).toBeNull();
   });
 });

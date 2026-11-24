@@ -508,12 +508,9 @@ defineExpose<DataTableExposed>({
       auto-update-on-scroll-size
       @scroll="checkTableOverflow"
     >
-      <!-- 表格可访问名称直接挂 table：HTML-AAM 的命名顺序是先 aria-label、后 caption 内容，
-           挂在 table 上不依赖各 AT 对「空 caption 自身 accname」的计算，也不会动视觉布局 -->
       <table
         ref="tableEl"
         class="o-table-inner-table"
-        :aria-label="props.caption"
         :aria-busy="props.loading || undefined"
         :style="{
           minWidth: isNumeric(props.minTableWidth) ? `${props.minTableWidth}px` : props.minTableWidth,

@@ -1,8 +1,8 @@
 import { h, render, isRef, Ref, watch, ComponentInternalInstance, onMounted } from 'vue';
 import OLoading from './OLoading.vue';
-import { LoadingPropsT } from './types';
+import type { LoadingOptionT } from './v-loading';
 
-const initLoading = (opt?: Partial<LoadingPropsT>, el?: HTMLElement) => {
+const initLoading = (opt?: LoadingOptionT, el?: HTMLElement) => {
   const vnode = h(OLoading, Object.assign(opt || {}, { wrapper: el }));
   if (el) {
     render(vnode, el);
@@ -10,7 +10,7 @@ const initLoading = (opt?: Partial<LoadingPropsT>, el?: HTMLElement) => {
   return vnode.component;
 };
 
-const useLoading = (opt?: Partial<LoadingPropsT>, wrap: Ref<HTMLElement | undefined> | HTMLElement | string = 'body') => {
+const useLoading = (opt?: LoadingOptionT, wrap: Ref<HTMLElement | undefined> | HTMLElement | string = 'body') => {
   let instance: ComponentInternalInstance | null = null;
   if (isRef(wrap)) {
     watch(
@@ -20,7 +20,7 @@ const useLoading = (opt?: Partial<LoadingPropsT>, wrap: Ref<HTMLElement | undefi
       },
       {
         immediate: true,
-      }
+      },
     );
   } else if ((wrap as HTMLElement).nodeType === 1) {
     instance = initLoading(opt, wrap as HTMLElement);

@@ -4,10 +4,18 @@ import { isObject } from '../_utils/is';
 
 import { LoadingPropsT } from './types';
 
+/**
+ * 指令 / 组合式 / 全局配置共用的选项类型：组件 props 子集 + 任意 DOM 原生属性
+ * （如 aria-label、title 等未声明为 prop 的 key，经 h() 自动进入 OLoading 的 attrs
+ * 沿透传链落到加载层根元素，运行时零额外代码）。未知 key 的值类型不枚举收紧
+ * （与已知 prop key 如 icon/wrapper 的值类型取交集会误伤既有用法），开放 unknown
+ */
+export type LoadingOptionT = Partial<LoadingPropsT> & Record<string, unknown>;
+
 // 全局配置
 let globalLoadingOptions = {};
 
-const setVLoadingOption = (option: Partial<LoadingPropsT>) => {
+const setVLoadingOption = (option: LoadingOptionT) => {
   globalLoadingOptions = option;
 };
 
@@ -15,7 +23,7 @@ const WATCH_HANDLE = Symbol('watch-handle');
 const VNODE = Symbol('vnode');
 type ModifiersT<K extends string> = { [P in K]?: boolean };
 type ModifiersKeys = 'body' | 'nomask';
-type BindingValueT = boolean | Partial<LoadingPropsT>;
+type BindingValueT = boolean | LoadingOptionT;
 export type HoistElement = HTMLElement & { [WATCH_HANDLE]?: WatchHandle; [VNODE]?: VNode };
 
 const renderLoading = (el: HoistElement, value: BindingValueT, modifiers: ModifiersT<ModifiersKeys>, shouldWatch: boolean) => {
