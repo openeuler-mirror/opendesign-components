@@ -59,6 +59,7 @@ defineExpose({ add, close, remove, removeAll });
         v-for="item in optionList"
         :key="item.id"
         :duration="item.duration"
+        v-bind="item.role ? { role: item.role } : {}"
         @duration-end="handleDurationEnd(item)"
         @close="
           (ev) => {

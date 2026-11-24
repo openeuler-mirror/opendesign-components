@@ -105,16 +105,17 @@ describe('ARIA — 菜单项禁用镜像', () => {
     expect(title.getAttribute('aria-controls')).toBe('nav-sub-children');
   });
 
-  test('未传 ariaLabel 时菜单回退 i18n 默认词条，显式传入时覆盖', async () => {
-    const renderMenu = (ariaLabel?: string) =>
+  test('未传 aria-label 时菜单回退 i18n 默认词条，透传显式值时覆盖', async () => {
+    const renderMenu = (attrs?: Record<string, string>) =>
       render(OMenu, {
-        props: { modelValue: 'a', ...(ariaLabel ? { ariaLabel } : {}) },
+        props: { modelValue: 'a' },
+        ...(attrs ? { attrs } : {}),
         slots: { default: () => [h(OMenuItem, { value: 'a' })] },
       });
     const bare = renderMenu();
     await flush();
     expect((bare.container.querySelector('.o-menu') as HTMLElement).getAttribute('aria-label')).toBeTruthy();
-    const explicit = renderMenu('导航菜单');
+    const explicit = renderMenu({ 'aria-label': '导航菜单' });
     await flush();
     expect((explicit.container.querySelector('.o-menu') as HTMLElement).getAttribute('aria-label')).toBe('导航菜单');
   });

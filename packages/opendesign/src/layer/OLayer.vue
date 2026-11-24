@@ -4,7 +4,7 @@ export default {
 };
 </script>
 <script setup lang="ts">
-import { ref, watch, computed, onMounted, nextTick, onUnmounted, CSSProperties, Ref, provide } from 'vue';
+import { ref, watch, computed, onMounted, nextTick, onUnmounted, CSSProperties, Ref, provide, useAttrs } from 'vue';
 import { layerProps } from './types';
 import { layerInjectKey } from './provide';
 import { useMouse } from '../hooks/use-mouse';
@@ -15,6 +15,13 @@ import { IconClose } from '../_utils/icons';
 import { OIcon } from '../icon';
 
 const props = defineProps(layerProps);
+
+const attrs = useAttrs();
+
+// 弹层根 ARIA 角色：不声明 role prop，用户（或库内消费方）写 role="dialog" 等经
+// attrs 透传落弹层根，未写则 DOM 上无 role 属性（opt-in 语义，透传天然成立）。
+// 取值说明：dialog / tooltip / status（无枚举校验，误传值按原样透传）
+const role = computed(() => attrs['role'] as string | undefined);
 
 const logger = new Log('OLayer');
 // 运行时废弃警告：transitionOrign 拼写已纠正为 transitionOrigin
@@ -265,8 +272,7 @@ defineExpose({
       v-show="visible || toMount"
       ref="layerRef"
       class="o-layer"
-      :role="props.role || undefined"
-      :aria-modal="props.role === 'dialog' ? 'true' : undefined"
+      :aria-modal="role === 'dialog' ? 'true' : undefined"
       :class="{ 'o-layer-to-body': isToBody }"
       v-bind="$attrs"
       :style="{

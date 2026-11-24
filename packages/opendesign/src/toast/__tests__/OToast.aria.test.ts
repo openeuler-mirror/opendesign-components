@@ -2,11 +2,13 @@
  * OToast 轻提示 ARIA 契约测试。
  *
  * 默认 role="status"（polite）针对常规轻提示（"已复制""已保存"类被动反馈），
- * 不打断读屏用户正在朗读的内容；错误/警告类消息可透传 role="alert" 获得立即播报。
+ * 不打断读屏用户正在朗读的内容；错误/警告类消息可透传 role="alert" 获得立即
+ * 播报。程序化路径（useToast().show）与组件式用法共享同一 role 契约。
  */
-import { test, expect, describe } from 'vitest';
+import { test, expect, describe, afterEach } from 'vitest';
 import { render } from 'vitest-browser-vue';
 import OToast from '../OToast.vue';
+import { useToast } from '../use-toast';
 import { flush } from '../../../__tests__/_helpers/dom';
 
 describe('ARIA — OToast', () => {
@@ -28,7 +30,8 @@ describe('ARIA — OToast', () => {
 
   test('传入自定义 role="alert" 可覆盖默认值，aria-live 联动为 assertive', async () => {
     const screen = render(OToast, {
-      props: { visible: true, duration: 0, role: 'alert' },
+      props: { visible: true, duration: 0 },
+      attrs: { role: 'alert' },
       slots: { default: () => 'toast' },
     });
     await flush();
@@ -37,5 +40,35 @@ describe('ARIA — OToast', () => {
     expect(el.getAttribute('role')).toBe('alert');
     expect(el.getAttribute('aria-live')).toBe('assertive');
     expect(el.getAttribute('aria-atomic')).toBe('true');
+  });
+});
+
+describe('ARIA — useToast 程序化路径', () => {
+  afterEach(async () => {
+    // 关闭全部实例并等待卸载完成，避免 module 级 instanceMap 跨用例残留
+    useToast().closeAll();
+    await flush();
+  });
+
+  test('show({ role: "alert" }) - 渲染 assertive 级轻提示', async () => {
+    const { show } = useToast();
+    show({ role: 'alert', content: '保存失败' });
+    await flush();
+    const el = document.body.querySelector('.o-toast') as HTMLElement;
+    expect(el).toBeTruthy();
+    expect(el.getAttribute('role')).toBe('alert');
+    expect(el.getAttribute('aria-live')).toBe('assertive');
+    expect(el.getAttribute('aria-atomic')).toBe('true');
+    expect(el.textContent).toBe('保存失败');
+  });
+
+  test('show() 未传 role - 兜底 status 且 polite 播报', async () => {
+    const { show } = useToast();
+    show('已保存');
+    await flush();
+    const el = document.body.querySelector('.o-toast') as HTMLElement;
+    expect(el).toBeTruthy();
+    expect(el.getAttribute('role')).toBe('status');
+    expect(el.getAttribute('aria-live')).toBe('polite');
   });
 });
