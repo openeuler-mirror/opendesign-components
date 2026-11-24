@@ -156,9 +156,9 @@ describe('无障碍契约（ARIA）', () => {
     expect(inputs[0].getAttribute('name')).toBeTruthy();
   });
 
-  test('ORadio name - 使用 props.name 指定组名', async () => {
+  test('ORadio name - 组内透传 inputProps.name 指定组名', async () => {
     const screen = render(ORadioGroup, {
-      props: { name: 'my-group' },
+      props: { inputProps: { name: 'my-group' } },
       slots: {
         default: () => h(ORadio, { value: 'a' }),
       },
@@ -166,6 +166,37 @@ describe('无障碍契约（ARIA）', () => {
     await flush();
     const input = screen.container.querySelector('input[type=radio]') as HTMLInputElement;
     expect(input.getAttribute('name')).toBe('my-group');
+  });
+
+  test('ORadioGroup inputProps - 袋内 key 透传到组内每个 radio 的 input', async () => {
+    const screen = render(ORadioGroup, {
+      props: { inputProps: { title: '组提示' } },
+      slots: {
+        default: () => [h(ORadio, { value: 'a' }), h(ORadio, { value: 'b' })],
+      },
+    });
+    await flush();
+    const inputs = screen.container.querySelectorAll('input[type=radio]');
+    expect(inputs.length).toBe(2);
+    for (const input of inputs) {
+      expect(input.getAttribute('title')).toBe('组提示');
+    }
+  });
+
+  test('ORadioGroup inputProps - 组件接管的 key（disabled/checked/id）袋内同名 key 不生效', async () => {
+    const screen = render(ORadioGroup, {
+      props: { inputProps: { disabled: true, checked: true, id: 'ghost-id' } },
+      slots: {
+        default: () => h(ORadio, { value: 'a' }),
+      },
+    });
+    await flush();
+    const input = screen.container.querySelector('input[type=radio]') as HTMLInputElement;
+    // 组件未禁用未选中：袋内同名 key 不覆盖组件接管绑定，input 状态与组件状态一致
+    expect(input.disabled).toBe(false);
+    expect(input.checked).toBe(false);
+    // id 由 ORadio 自己接管（label[for] 互链锚点），不接受袋内 id
+    expect(input.id).not.toBe('ghost-id');
   });
 
   test('ORadioGroup role - 根元素有 role=radiogroup', async () => {
@@ -188,9 +219,9 @@ describe('无障碍契约（ARIA）— 可访问名称', () => {
     expect(group.getAttribute('aria-label')).toBeTruthy();
   });
 
-  test('ORadioGroup 显式传 ariaLabel 时优先渲染', async () => {
+  test('ORadioGroup 用户透传 aria-label 时优先渲染', async () => {
     const screen = render(ORadioGroup, {
-      props: { ariaLabel: '性别' },
+      attrs: { 'aria-label': '性别' },
       slots: { default: () => h(ORadio, { value: 'a' }) },
     });
     await flush();
@@ -198,9 +229,9 @@ describe('无障碍契约（ARIA）— 可访问名称', () => {
     expect(group.getAttribute('aria-label')).toBe('性别');
   });
 
-  test('ORadioGroup ariaDescribedBy - 传入时透传到根元素 aria-describedby', async () => {
+  test('ORadioGroup 用户透传 aria-describedby 时落到根元素', async () => {
     const screen = render(ORadioGroup, {
-      props: { ariaDescribedBy: 'gender-tip' },
+      attrs: { 'aria-describedby': 'gender-tip' },
       slots: { default: () => h(ORadio, { value: 'a' }) },
     });
     await flush();
@@ -208,7 +239,7 @@ describe('无障碍契约（ARIA）— 可访问名称', () => {
     expect(group.getAttribute('aria-describedby')).toBe('gender-tip');
   });
 
-  test('ORadioGroup ariaDescribedBy - 未传时不渲染 aria-describedby', async () => {
+  test('ORadioGroup 未传时不渲染 aria-describedby', async () => {
     const screen = render(ORadioGroup, {
       slots: { default: () => h(ORadio, { value: 'a' }) },
     });

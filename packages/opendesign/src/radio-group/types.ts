@@ -1,5 +1,6 @@
 import { ExtractPropTypes, PropType } from 'vue';
 import { DirectionT } from '../_utils/types';
+import type { AttrPropsT } from '../../../_utils/types';
 
 export const radioGroupProps = {
   /**
@@ -36,28 +37,18 @@ export const radioGroupProps = {
     default: 'h',
   },
   /**
-   * @zh-CN 原生 name 属性，用于关联组内所有单选框（原生方向键导航）
-   * @en-US Native name attribute to associate all radios in the group (native arrow key navigation)
+   * @zh-CN 透传给组内单选框内部 input 的原生属性（经 provide 下发到每个 ORadio）。
+   * name 为组关联名（启用原生方向键导航），未传组件用 useId() 兜底；
+   * id/disabled/checked 等组件接管 key 不生效；aria-* 等开放
+   * @en-US Native attributes forwarded to the internal input of each radio in the group
+   * (delivered to every ORadio via provide). name is the group association name
+   * (enables native arrow-key navigation); falls back to useId() when not provided.
+   * Component-owned keys like id/disabled/checked do not take effect;
+   * aria-* and other keys are passed through
    * @since NEXT
    */
-  name: {
-    type: String,
-  },
-  /**
-   * @zh-CN 单选组的可访问名称，透传到根元素的 aria-label，缺省时使用 i18n 默认值
-   * @en-US Accessible label of the radio group, forwarded to the root element's aria-label, falls back to the i18n default when omitted
-   * @since NEXT
-   */
-  ariaLabel: {
-    type: String,
-  },
-  /**
-   * @zh-CN 辅助描述元素 id，透传到根元素的 aria-describedby，用于关联表单错误提示或辅助说明文本
-   * @en-US Described-by element id forwarded to the root element's aria-describedby, used to associate form error hints or helper text
-   * @since NEXT
-   */
-  ariaDescribedBy: {
-    type: String,
+  inputProps: {
+    type: Object as PropType<AttrPropsT>,
   },
 };
 

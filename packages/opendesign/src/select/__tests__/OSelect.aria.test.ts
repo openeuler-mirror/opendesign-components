@@ -240,10 +240,10 @@ describe('ARIA — 名称与高亮项', () => {
   });
   afterEach(cleanupBodyPopups);
 
-  test('ariaLabel 提供可访问名称，未传时回退 placeholder，两者皆无时无属性', async () => {
-    // 显式传入：优先于 placeholder
+  test('inputProps 提供可访问名称，未传时回退 placeholder，两者皆无时无属性', async () => {
+    // 用户传的 key 优先：袋内 aria-label
     const screen = render(OSelect, {
-      props: { options: [{ label: 'A', value: 'a' }], ariaLabel: '城市', placeholder: '请选择' },
+      props: { options: [{ label: 'A', value: 'a' }], inputProps: { 'aria-label': '城市' }, placeholder: '请选择' },
     });
     await flush();
     const input = screen.container.querySelector('.o-select-input') as HTMLElement;
@@ -265,7 +265,7 @@ describe('ARIA — 名称与高亮项', () => {
   });
 
   test('多选有 tag 时内联搜索框同样获得可访问名称', async () => {
-    // 显式 ariaLabel
+    // 袋内 aria-label 用户 key 优先
     const explicit = render(OSelect, {
       props: {
         options: [
@@ -275,7 +275,7 @@ describe('ARIA — 名称与高亮项', () => {
         multiple: true,
         filterable: true,
         modelValue: ['a'],
-        ariaLabel: '城市',
+        inputProps: { 'aria-label': '城市' },
       },
     });
     await flush();
@@ -287,7 +287,7 @@ describe('ARIA — 名称与高亮项', () => {
     expect(explicitInput.getAttribute('aria-label')).toBe('城市');
     cleanupBodyPopups();
 
-    // 未传 ariaLabel：回退 placeholder
+    // 未传：回退 placeholder
     const fallback = render(OSelect, {
       props: {
         options: [
@@ -333,8 +333,8 @@ describe('ARIA — 名称与高亮项', () => {
     expect(activeOption.textContent).toContain('B');
   });
 
-  test('用户自定义 OOption id 时 aria-activedescendant 指向该 id', async () => {
-    // 插槽模式：用户在 OOption 上显式传入 id，activedescendant 应直接指向它
+  test('用户透传 OOption id 时 aria-activedescendant 指向该 id', async () => {
+    // 插槽模式：用户在 OOption 上透传 id（id prop 已收拢，走 attrs 通道），activedescendant 应直接指向它
     const screen = render(OSelect, {
       props: { modelValue: 'b' },
       slots: {
@@ -409,43 +409,43 @@ describe('ARIA — 表单校验状态透传', () => {
   });
   afterEach(cleanupBodyPopups);
 
-  test('OSelect ariaDescribedBy - 传入时透传到主输入框 aria-describedby', async () => {
+  test('inputProps.aria-describedby - 传到主输入框 aria-describedby', async () => {
     const screen = render(OSelect, {
-      props: { options: [{ label: 'A', value: 'a' }], ariaDescribedBy: 'city-error' },
+      props: { options: [{ label: 'A', value: 'a' }], inputProps: { 'aria-describedby': 'city-error' } },
     });
     await flush();
     const input = screen.container.querySelector('.o-select-input') as HTMLElement;
     expect(input.getAttribute('aria-describedby')).toBe('city-error');
   });
 
-  test('OSelect ariaRequired - 传入 true 时主输入框渲染 aria-required', async () => {
+  test('inputProps.aria-required - 传 true 时主输入框渲染 aria-required', async () => {
     const screen = render(OSelect, {
-      props: { options: [{ label: 'A', value: 'a' }], ariaRequired: true },
+      props: { options: [{ label: 'A', value: 'a' }], inputProps: { 'aria-required': true } },
     });
     await flush();
     const input = screen.container.querySelector('.o-select-input') as HTMLElement;
     expect(input.getAttribute('aria-required')).toBe('true');
   });
 
-  test('OSelect ariaInvalid - 传入 true 时主输入框渲染 aria-invalid', async () => {
+  test('inputProps.aria-invalid - 传 true 时主输入框渲染 aria-invalid', async () => {
     const screen = render(OSelect, {
-      props: { options: [{ label: 'A', value: 'a' }], ariaInvalid: true },
+      props: { options: [{ label: 'A', value: 'a' }], inputProps: { 'aria-invalid': true } },
     });
     await flush();
     const input = screen.container.querySelector('.o-select-input') as HTMLElement;
     expect(input.getAttribute('aria-invalid')).toBe('true');
   });
 
-  test('OSelect ariaInvalid - 校验重新通过显式传 false 时仍渲染 aria-invalid="false"', async () => {
+  test('inputProps.aria-invalid - 校验重新通过传 false 时仍渲染 aria-invalid="false"', async () => {
     const screen = render(OSelect, {
-      props: { options: [{ label: 'A', value: 'a' }], ariaInvalid: false },
+      props: { options: [{ label: 'A', value: 'a' }], inputProps: { 'aria-invalid': false } },
     });
     await flush();
     const input = screen.container.querySelector('.o-select-input') as HTMLElement;
     expect(input.getAttribute('aria-invalid')).toBe('false');
   });
 
-  test('OSelect 三项状态 - 未传时不渲染对应属性', async () => {
+  test('三项状态 - 未传时不渲染对应属性', async () => {
     const screen = render(OSelect, { props: { options: [{ label: 'A', value: 'a' }] } });
     await flush();
     const input = screen.container.querySelector('.o-select-input') as HTMLElement;
@@ -454,7 +454,7 @@ describe('ARIA — 表单校验状态透传', () => {
     expect(input.getAttribute('aria-invalid')).toBeNull();
   });
 
-  test('OSelect 多选内联搜索框 - 同步透传 aria-describedby / required / invalid', async () => {
+  test('多选内联搜索框 - 同步透传 aria-describedby / required / invalid', async () => {
     const screen = render(OSelect, {
       props: {
         multiple: true,
@@ -464,9 +464,7 @@ describe('ARIA — 表单校验状态透传', () => {
           { label: 'A', value: 'a' },
           { label: 'B', value: 'b' },
         ],
-        ariaDescribedBy: 'tags-error',
-        ariaRequired: true,
-        ariaInvalid: true,
+        inputProps: { 'aria-describedby': 'tags-error', 'aria-required': true, 'aria-invalid': true },
       },
     });
     await flush();
@@ -477,5 +475,21 @@ describe('ARIA — 表单校验状态透传', () => {
     expect(tagInput.getAttribute('aria-describedby')).toBe('tags-error');
     expect(tagInput.getAttribute('aria-required')).toBe('true');
     expect(tagInput.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  test('inputProps - 组件接管的 key（role / aria-disabled / aria-expanded）袋内同名 key 不生效', async () => {
+    const screen = render(OSelect, {
+      props: {
+        disabled: true,
+        options: [{ label: 'A', value: 'a' }],
+        inputProps: { role: 'textbox', 'aria-disabled': 'false', 'aria-expanded': 'true' },
+      },
+    });
+    await flush();
+    const input = screen.container.querySelector('.o-select-input') as HTMLElement;
+    // combobox 角色与禁用/展开镜像由组件输出，用户 key 不生效（谎言比失效贵）
+    expect(input.getAttribute('role')).toBe('combobox');
+    expect(input.getAttribute('aria-disabled')).toBe('true');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
   });
 });
