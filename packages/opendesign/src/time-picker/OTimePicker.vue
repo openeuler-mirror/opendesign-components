@@ -96,6 +96,19 @@ const { t } = useI18n();
 const { isPhonePad } = useScreen();
 const isResponding = computed(() => !noResponsive?.value && isPhonePad.value);
 
+/**
+ * 输入框 DOM 属性袋：用户 inputProps 透传 + ②类 aria-label 兜底（用户 key 优先，
+ * 没传时回退 placeholder，再未传回退 i18n 默认词条）；
+ * role/aria-haspopup/aria-expanded 是组件接管的 key，显式绑定在用户袋展开之后，袋内同名 key 不生效
+ */
+const effectiveInputProps = computed(() => ({
+  ...props.inputProps,
+  role: 'combobox',
+  'aria-haspopup': 'dialog',
+  'aria-expanded': isFocus.value ? 'true' : 'false',
+  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) ?? props.placeholder ?? t('timePicker.placeholder'),
+}));
+
 const inBoxRef = ref<InstanceType<typeof InBox>>();
 const inInputRef = ref<InstanceType<typeof InInput>>();
 const panelRef = ref<InstanceType<typeof TimePanel>>();
@@ -337,14 +350,7 @@ defineExpose({
       show-length="never"
       :readonly="readonly"
       no-keyboard
-      :input-props="{
-        role: 'combobox',
-        'aria-haspopup': 'dialog',
-        'aria-expanded': isFocus ? 'true' : 'false',
-        'aria-label': props.ariaLabel ?? props.placeholder ?? t('timePicker.placeholder'),
-        'aria-describedby': props.ariaDescribedBy,
-        'aria-required': props.ariaRequired,
-      }"
+      :input-props="effectiveInputProps"
       @keydown.esc="handleCancel"
       @input="handleInput"
       @focus="onFocus"

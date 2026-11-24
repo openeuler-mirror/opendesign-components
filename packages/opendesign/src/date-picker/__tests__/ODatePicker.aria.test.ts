@@ -159,14 +159,14 @@ describe('ARIA — 输入框可访问名称与表单状态', () => {
   });
   afterEach(cleanupBodyPopups);
 
-  test('ODatePicker ariaLabel - 显式传入时 input 渲染 aria-label', async () => {
-    const screen = render(ODatePicker, { props: { ariaLabel: '入住日期' } });
+  test('ODatePicker inputProps - 袋内 aria-label key 优先渲染', async () => {
+    const screen = render(ODatePicker, { props: { inputProps: { 'aria-label': '入住日期' } } });
     await flush();
     const input = screen.container.querySelector('.o_input-input') as HTMLElement;
     expect(input.getAttribute('aria-label')).toBe('入住日期');
   });
 
-  test('ODatePicker ariaLabel - 未传时回退占位文本（i18n 默认词条）', async () => {
+  test('ODatePicker aria-label - 未传时回退占位文本（i18n 默认词条）', async () => {
     const screen = render(ODatePicker, {});
     await flush();
     const input = screen.container.querySelector('.o_input-input') as HTMLElement;
@@ -174,8 +174,8 @@ describe('ARIA — 输入框可访问名称与表单状态', () => {
     expect(input.getAttribute('aria-label')).toBe(input.getAttribute('placeholder'));
   });
 
-  test('ODatePicker ariaDescribedBy - 传入时透传 input aria-describedby，未传不渲染', async () => {
-    const withId = render(ODatePicker, { props: { ariaDescribedBy: 'date-error' } });
+  test('ODatePicker inputProps - 袋内 aria-describedby 透传，未传不渲染', async () => {
+    const withId = render(ODatePicker, { props: { inputProps: { 'aria-describedby': 'date-error' } } });
     await flush();
     const withInput = withId.container.querySelector('.o_input-input') as HTMLElement;
     expect(withInput.getAttribute('aria-describedby')).toBe('date-error');
@@ -186,8 +186,8 @@ describe('ARIA — 输入框可访问名称与表单状态', () => {
     expect(withoutInput.getAttribute('aria-describedby')).toBeNull();
   });
 
-  test('ODatePicker ariaRequired - 传入 true 时 input 渲染 aria-required', async () => {
-    const screen = render(ODatePicker, { props: { ariaRequired: true } });
+  test('ODatePicker inputProps - 袋内 aria-required 透传', async () => {
+    const screen = render(ODatePicker, { props: { inputProps: { 'aria-required': true } } });
     await flush();
     const input = screen.container.querySelector('.o_input-input') as HTMLElement;
     expect(input.getAttribute('aria-required')).toBe('true');
@@ -218,20 +218,20 @@ describe('ARIA — 区间选择器输入框可访问名称与表单状态', () =
   };
 
   for (const { name, comp } of RANGE_PICKERS) {
-    test(`${name} ariaLabel - 显式传入时开始与结束输入框共用可访问名称`, async () => {
-      const { start, end } = await renderRange(comp, { ariaLabel: '出差时段' });
+    test(`${name} inputProps - 袋内 aria-label key 优先，开始与结束输入框共用`, async () => {
+      const { start, end } = await renderRange(comp, { inputProps: { 'aria-label': '出差时段' } });
       expect(start.getAttribute('aria-label')).toBe('出差时段');
       expect(end.getAttribute('aria-label')).toBe('出差时段');
     });
 
-    test(`${name} ariaLabel - 未传时开始/结束分别回退各自占位文本`, async () => {
+    test(`${name} aria-label - 未传时开始/结束分别回退各自占位文本`, async () => {
       const { start, end } = await renderRange(comp);
       expect(start.getAttribute('aria-label')).toBe(start.getAttribute('placeholder'));
       expect(end.getAttribute('aria-label')).toBe(end.getAttribute('placeholder'));
     });
 
-    test(`${name} ariaDescribedBy/ariaRequired - 透传到开始与结束输入框`, async () => {
-      const { start, end } = await renderRange(comp, { ariaDescribedBy: 'range-error', ariaRequired: true });
+    test(`${name} inputProps - 袋内 aria-describedby/aria-required 透传到开始与结束输入框`, async () => {
+      const { start, end } = await renderRange(comp, { inputProps: { 'aria-describedby': 'range-error', 'aria-required': true } });
       for (const input of [start, end]) {
         expect(input.getAttribute('aria-describedby')).toBe('range-error');
         expect(input.getAttribute('aria-required')).toBe('true');

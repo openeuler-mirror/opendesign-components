@@ -178,8 +178,8 @@ describe('无障碍契约（ARIA）— 可访问名称', () => {
     expect(el.getAttribute('aria-label')).toBeTruthy();
   });
 
-  test('OProgress 显式传 ariaLabel 时优先渲染', async () => {
-    const screen = render(OProgress, { props: { percentage: 40, ariaLabel: '上传进度' } });
+  test('OProgress aria-label 透传时优先渲染', async () => {
+    const screen = render(OProgress, { props: { percentage: 40 }, attrs: { 'aria-label': '上传进度' } });
     await flush();
     const el = screen.container.querySelector('.o-progress') as HTMLElement;
     expect(el.getAttribute('aria-label')).toBe('上传进度');

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CSSProperties, computed } from 'vue';
+import { CSSProperties, computed, useAttrs } from 'vue';
 import { progressProps } from './types';
 import { isNumber, isUndefined } from '../_utils/is';
 import { useI18n } from '../locale';
@@ -9,7 +9,11 @@ const DEFAULT_STROKE_WIDTH = {
   small: 4,
 };
 const props = defineProps(progressProps);
+const attrs = useAttrs();
 const { t } = useI18n();
+
+// 进度条可访问名称：用户透传 aria-label 优先，未传回退 i18n 默认词条
+const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('progress.progressbar'));
 
 const strokeWidth = computed(() => props.strokeWidth ?? DEFAULT_STROKE_WIDTH[props.size]);
 
@@ -66,7 +70,7 @@ const circleStrokeDashArr = computed(() => {
     class="o-progress"
     :class="[`o-progress-${props.variant}`, `o-progress-${props.size}`, `o-progress-${props.color}`]"
     role="progressbar"
-    :aria-label="props.ariaLabel ?? t('progress.progressbar')"
+    :aria-label="ariaLabel"
     :aria-valuenow="props.percentage"
     aria-valuemin="0"
     aria-valuemax="100"

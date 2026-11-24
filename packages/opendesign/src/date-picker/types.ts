@@ -4,6 +4,7 @@ import { PopupPositionT, PopupTriggerT } from '../popup';
 import { inputProps } from '../input';
 import { selectProps } from '../select';
 import { timePickerProps, DisabledHoursFn, DisabledMinutesFn, DisabledSecondsFn } from '../time-picker';
+import type { AttrPropsT } from '../../../_utils/types';
 
 export type { DisabledHoursFn, DisabledMinutesFn, DisabledSecondsFn };
 /**
@@ -53,8 +54,6 @@ export type DatePickerRangeShortcutSlotProps = {
 // ── 基础 props（所有选择器共用）
 const { placeholder, inputId, disabled, readonly, size, round, color, variant } = inputProps;
 const { noResponsive, optionTitle } = selectProps;
-// 无障碍 props（与 timePickerProps 同源，保证两个选择器家族口径一致）
-const { ariaLabel, ariaDescribedBy, ariaRequired } = timePickerProps;
 
 export const basePickerProps = {
   placeholder,
@@ -67,9 +66,23 @@ export const basePickerProps = {
   variant,
   noResponsive,
   optionTitle,
-  ariaLabel,
-  ariaDescribedBy,
-  ariaRequired,
+  /**
+   * @zh-CN 收拢透传给内部输入框的 DOM 属性（aria-*、name、maxlength 等），
+   * 如 { 'aria-label': '入住日期', 'aria-describedby': 'date-error' }。
+   * 所有权矩阵：
+   * - 组件提供默认值的 key（用户 key 优先，没传时组件填默认）：
+   *   aria-label 未传时回退占位文本（区间选择器开始/结束输入框各自回退各自占位）；
+   * - 组件接管的 key（同名 key 不生效，模板上显式绑定在 v-bind 展开之后）：
+   *   role（combobox）、aria-haspopup、aria-expanded（跟随展开状态）；
+   *   id 走 inputId 一等 prop；
+   * - 其余 key 是组件不认识的属性，原样透传给内部 input。
+   * @en-US DOM attributes forwarded to the inner input (aria-*, name, maxlength, etc.),
+   * e.g. { 'aria-label': 'check-in date', 'aria-describedby': 'date-error' }.
+   * @since NEXT
+   */
+  inputProps: {
+    type: Object as PropType<AttrPropsT>,
+  },
 };
 
 // ── 弹出层 props

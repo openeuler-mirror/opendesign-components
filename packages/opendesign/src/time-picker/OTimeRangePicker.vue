@@ -114,6 +114,20 @@ const isClearable = computed(() => effectiveClearable.value && !effectiveDisable
 
 const { t } = useI18n();
 
+/**
+ * 开始/结束输入框 DOM 属性袋：同一个 inputProps 透传（与原平铺语义等价），
+ * ②类 aria-label 兜底各自拼各自占位（用户 key 优先，未传回退 placeholderStart/End，再未传回退 i18n 词条）
+ */
+const effectiveStartInputProps = computed(() => ({
+  ...props.inputProps,
+  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) ?? props.placeholderStart ?? t('timePicker.startTime'),
+}));
+
+const effectiveEndInputProps = computed(() => ({
+  ...props.inputProps,
+  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) ?? props.placeholderEnd ?? t('timePicker.endTime'),
+}));
+
 const inBoxRef = ref<InstanceType<typeof InBox>>();
 const startInputRef = ref<InstanceType<typeof InInput>>();
 const endInputRef = ref<InstanceType<typeof InInput>>();
@@ -407,11 +421,7 @@ defineExpose({
       :readonly="readonly"
       :input-id="startInputId"
       :placeholder="props.placeholderStart ?? t('timePicker.startTime')"
-      :input-props="{
-        'aria-label': props.ariaLabel ?? props.placeholderStart ?? t('timePicker.startTime'),
-        'aria-describedby': props.ariaDescribedBy,
-        'aria-required': props.ariaRequired,
-      }"
+      :input-props="effectiveStartInputProps"
       :max-length="props.format?.length ?? 8"
       :input-on-outlimit="false"
       show-length="never"
@@ -444,11 +454,7 @@ defineExpose({
       :disabled="effectiveDisabled"
       :readonly="readonly"
       :placeholder="props.placeholderEnd ?? t('timePicker.endTime')"
-      :input-props="{
-        'aria-label': props.ariaLabel ?? props.placeholderEnd ?? t('timePicker.endTime'),
-        'aria-describedby': props.ariaDescribedBy,
-        'aria-required': props.ariaRequired,
-      }"
+      :input-props="effectiveEndInputProps"
       :max-length="props.format?.length ?? 8"
       :input-on-outlimit="false"
       show-length="never"

@@ -94,4 +94,26 @@ describe('ARIA — OScrollbar i18n 与控件关联', () => {
     const scrollContainer = screen.container.querySelector('.o-scroller-container') as HTMLElement;
     expect(scrollContainer.id).toBe(controlsId);
   });
+
+  test('滚动目标已有 id 时轨道 aria-controls 复用该 id，不覆盖消费方标记', async () => {
+    // 直接渲染 OScrollbar 指向带自定义 id 的滚动容器（复用而非 useId 覆盖）
+    const host = document.createElement('div');
+    host.innerHTML = '<div id="custom-scroll-area" style="height:200px; overflow:auto;"><div style="height:600px;">Content</div></div>';
+    document.body.appendChild(host);
+    try {
+      const screen = render({
+        render: () => h(OScrollbar, { target: '#custom-scroll-area', showType: 'always' }),
+      });
+      await flush();
+      const rail = screen.container.querySelector('.o-scrollbar-rail');
+      // rail 未渲染时，失败消息携带容器结构辅助定位
+      expect(rail ?? 'HTML:' + screen.container.innerHTML.slice(0, 700)).toBeTruthy();
+      const controlsId = (rail as HTMLElement).getAttribute('aria-controls');
+      // aria-controls 指向消费方自定义 id，且目标元素 id 未被覆盖
+      expect(controlsId).toBe('custom-scroll-area');
+      expect(host.querySelector('#custom-scroll-area')).not.toBeNull();
+    } finally {
+      host.remove();
+    }
+  });
 });

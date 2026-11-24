@@ -12,7 +12,7 @@ describe('SSR 契约（字符串渲染）', () => {
 
   test('ORate SSR defaultValue=3 - HTML 包含 3 个 full 状态', async () => {
     const html = await renderSSR(ORate, { defaultValue: 3 }, '');
-    const fullMatches = html.match(/o-rate-item-status-full/g);
+    const fullMatches = html.match(/o-rate-item is-full/g);
     expect(fullMatches?.length).toBe(3);
   });
 });
