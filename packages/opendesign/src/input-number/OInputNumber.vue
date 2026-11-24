@@ -173,7 +173,7 @@ const onControlEvent = (type: 'plus' | 'minus', e: MouseEvent) => {
     :value-on-invalid-change="valueOnInvalidChange"
     :size="effectiveSize"
     :placeholder="props.placeholder"
-    :aria-label="props.ariaLabel"
+    :input-props="props.inputProps"
     :color="color"
     :variant="props.variant"
     :round="effectiveRound"

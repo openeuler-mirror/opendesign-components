@@ -215,9 +215,11 @@ defineExpose({
       :disabled="disabled"
       :readonly="readonly"
       :placeholder="props.placeholderStart ?? t('dateRangePicker.placeholderStart')"
-      :aria-label="props.ariaLabel ?? props.placeholderStart ?? t('dateRangePicker.placeholderStart')"
-      :aria-described-by="props.ariaDescribedBy"
-      :aria-required="props.ariaRequired"
+      :input-props="{
+        'aria-label': props.ariaLabel ?? props.placeholderStart ?? t('dateRangePicker.placeholderStart'),
+        'aria-describedby': props.ariaDescribedBy,
+        'aria-required': props.ariaRequired,
+      }"
       :max-length="props.format.length"
       :input-on-outlimit="false"
       show-length="never"
@@ -243,9 +245,11 @@ defineExpose({
       :disabled="disabled"
       :readonly="readonly"
       :placeholder="props.placeholderEnd ?? t('dateRangePicker.placeholderEnd')"
-      :aria-label="props.ariaLabel ?? props.placeholderEnd ?? t('dateRangePicker.placeholderEnd')"
-      :aria-described-by="props.ariaDescribedBy"
-      :aria-required="props.ariaRequired"
+      :input-props="{
+        'aria-label': props.ariaLabel ?? props.placeholderEnd ?? t('dateRangePicker.placeholderEnd'),
+        'aria-describedby': props.ariaDescribedBy,
+        'aria-required': props.ariaRequired,
+      }"
       :max-length="props.format.length"
       :input-on-outlimit="false"
       show-length="never"

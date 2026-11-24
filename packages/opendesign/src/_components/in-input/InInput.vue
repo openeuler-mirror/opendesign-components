@@ -88,6 +88,12 @@ watchEffect(() => {
 // 是否可清除
 const isClearable = computed(() => props.clearable && !props.disabled && !props.readonly);
 
+/**
+ * input id 双通道：inputId 一等 prop 优先，未传时取 inputProps 袋内 id
+ * （袋内 id 允许 string / number，绑定前归一为字符串，DOM id 恒为字符串）
+ */
+const effectiveInputId = computed(() => props.inputId || (props.inputProps?.id as string | undefined));
+
 const focus = () => {
   inputEl.value?.focus();
 };
@@ -133,19 +139,13 @@ defineExpose({
       <slot name="prefix"></slot>
     </div>
     <div class="o_input-wrap" :class="{ 'o_input-wrap-auto-width': autoWidth }" :date-value="mirrorValue">
+      <!-- v-bind 展开恒在前：组件接管的 key（id/value/type/placeholder/readonly/disabled/aria-disabled）
+           显式绑定在展开之后，袋内同名 key 不生效 -->
       <input
-        :id="props.inputId"
+        v-bind="props.inputProps"
+        :id="effectiveInputId"
         ref="inputEl"
         class="o_input-input"
-        :role="props.role"
-        :aria-label="props.ariaLabel"
-        :aria-expanded="props.ariaExpanded"
-        :aria-haspopup="props.ariaHaspopup"
-        :aria-controls="props.ariaControls"
-        :aria-activedescendant="props.ariaActiveDescendant"
-        :aria-describedby="props.ariaDescribedBy"
-        :aria-invalid="props.ariaInvalid"
-        :aria-required="props.ariaRequired"
         :aria-disabled="props.disabled || undefined"
         :value="displayValue"
         :type="inputType"

@@ -4,7 +4,7 @@
  * 覆盖：校验消息元素 id（供控件 aria-describedby 关联，从表单项源头 id 派生）、
  * danger 消息的 alert 角色、
  * 消息与控件描述关联的回退联动（经 useFormField → OInput / OTextarea，
- * 含校验通过后关联摘除、显式 ariaDescribedBy 共存拼接）。
+ * 含校验通过后关联摘除、袋内 aria-describedby 共存拼接）。
  */
 import { test, expect, describe } from 'vitest';
 import { render } from 'vitest-browser-vue';
@@ -108,8 +108,8 @@ describe('ARIA — 表单校验消息', () => {
     expect(input.getAttribute('aria-describedby')).toBeNull();
   });
 
-  test('显式传 ariaDescribedBy 时与校验消息 id 共存拼接（显式在前）', async () => {
-    const { formRef, screen } = renderForm({ itemSlot: () => h(OInput, { modelValue: '', ariaDescribedBy: 'custom-hint' }) });
+  test('显式传袋内 aria-describedby 时与校验消息 id 共存拼接（显式在前）', async () => {
+    const { formRef, screen } = renderForm({ itemSlot: () => h(OInput, { modelValue: '', inputProps: { 'aria-describedby': 'custom-hint' } }) });
     await flush();
     await formRef.value?.validate();
     await flush();

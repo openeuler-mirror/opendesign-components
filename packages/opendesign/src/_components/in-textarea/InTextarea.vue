@@ -68,6 +68,12 @@ const resizeValue = computed(() => {
 // 是否可清除
 const isClearable = computed(() => props.clearable && !props.disabled && !props.readonly);
 
+/**
+ * textarea id 双通道：textareaId 一等 prop 优先，未传时取 textareaProps 袋内 id
+ * （袋内 id 允许 string / number，绑定前归一为字符串，DOM id 恒为字符串）
+ */
+const effectiveTextareaId = computed(() => props.textareaId || (props.textareaProps?.id as string | undefined));
+
 const focus = () => {
   inputEl.value?.focus();
 };
@@ -125,17 +131,15 @@ defineExpose({
       }"
       :date-value="mirrorValue"
     >
+      <!-- v-bind 展开恒在前：组件接管的 key（id/value/placeholder/readonly/disabled/rows/cols/aria-disabled）
+           显式绑定在展开之后，袋内同名 key 不生效 -->
       <textarea
-        :id="props.textareaId"
+        v-bind="props.textareaProps"
+        :id="effectiveTextareaId"
         ref="inputEl"
         v-scrollbar="scrollbarProps"
         :value="displayValue"
         class="o_textarea-textarea"
-        :role="props.role"
-        :aria-label="props.ariaLabel"
-        :aria-describedby="props.ariaDescribedBy"
-        :aria-invalid="props.ariaInvalid"
-        :aria-required="props.ariaRequired"
         :aria-disabled="props.disabled || undefined"
         :placeholder="props.placeholder"
         :readonly="props.readonly"

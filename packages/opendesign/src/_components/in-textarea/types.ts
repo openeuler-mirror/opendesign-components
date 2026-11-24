@@ -1,5 +1,6 @@
 import { BaseScrollerPropsT } from '../..//scrollbar';
 import { ExtractPropTypes, PropType } from 'vue';
+import type { AttrPropsT } from '../../../../_utils/types';
 
 export const TextareaResizeTypes = ['both', 'horizontal', 'h', 'vertical', 'v', 'none'] as const;
 export type TextareaResizeT = (typeof TextareaResizeTypes)[number];
@@ -157,46 +158,17 @@ export const inTextareaProps = {
     default: true,
   },
   /**
-   * @zh-CN 无障碍角色，透传到原生 textarea
-   * @en-US Accessibility role forwarded to the native textarea
+   * @zh-CN 收拢透传给内部原生 <textarea> 的 DOM 属性（role、aria-*、name、maxlength 等）。
+   * 所有权矩阵：
+   * - 组件接管的 key（同名 key 不生效，模板上显式绑定在 v-bind 展开之后，用户改值走一等 prop）：
+   *   id（走 textareaId prop，未传时取袋内 id）、value、placeholder、readonly、disabled、rows、cols、aria-disabled；
+   * - 组件提供默认值的兜底不在本层（由 OTextarea 消费层转发前合并，用户 key 优先，没传时组件填默认）；
+   * - 其余 key 是组件不认识的属性，原样透传到内部 textarea。
+   * @en-US DOM attributes forwarded to the inner native <textarea> (role, aria-*, name, maxlength, etc.).
    * @since NEXT
    */
-  role: {
-    type: String,
-  },
-  /**
-   * @zh-CN 无障碍标签，透传到原生 textarea
-   * @en-US Accessibility label forwarded to the native textarea
-   * @since NEXT
-   */
-  ariaLabel: {
-    type: String,
-  },
-  /**
-   * @zh-CN 辅助描述元素 id，透传到原生 textarea 的 aria-describedby，用于关联错误提示/辅助文本
-   * @en-US Described-by element id forwarded to aria-describedby of the native textarea, used to associate error hints or helper text
-   * @since NEXT
-   */
-  ariaDescribedBy: {
-    type: String,
-  },
-  /**
-   * @zh-CN 校验失败状态，透传到原生 textarea 的 aria-invalid；显式传 false（校验重新通过）也会渲染
-   * @en-US Invalid state forwarded to aria-invalid of the native textarea; explicit false (validation passed again) is also rendered
-   * @since NEXT
-   */
-  ariaInvalid: {
-    type: [Boolean, String],
-    default: undefined, // 覆盖 Boolean 类型的隐式 false，缺省时不渲染该属性
-  },
-  /**
-   * @zh-CN 必填状态，透传到原生 textarea 的 aria-required
-   * @en-US Required state forwarded to aria-required of the native textarea
-   * @since NEXT
-   */
-  ariaRequired: {
-    type: [Boolean, String],
-    default: undefined, // 覆盖 Boolean 类型的隐式 false，缺省时不渲染该属性
+  textareaProps: {
+    type: Object as PropType<AttrPropsT>,
   },
 };
 

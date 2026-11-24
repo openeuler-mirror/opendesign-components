@@ -1,6 +1,7 @@
 import { ExtractPropTypes, PropType } from 'vue';
 
 import { inputProps } from '../input/types';
+import type { AttrPropsT } from '../../../_utils/types';
 
 const { size, round, color, variant, placeholder, readonly, disabled, autoWidth, format, inputId } = inputProps;
 
@@ -129,12 +130,14 @@ export const inputNumberProps = {
     type: Number,
   },
   /**
-   * @zh-CN 无障碍标签，为数字输入框提供可访问名称（透传到内嵌 OInput 的原生 input）
-   * @en-US Accessibility label for the number input (forwarded to the native input of the embedded OInput)
+   * @zh-CN 收拢透传给内部原生 input 的 DOM 属性，整个对象转发给内嵌 OInput 的 inputProps
+   * （如 { 'aria-label': '数量' }）。OInputNumber 层零合并；组件提供默认值的兜底
+   * （aria-invalid 联动 danger 等，用户 key 优先，没传时组件填默认）由 OInput 层统一处理。
+   * @en-US DOM attributes forwarded to the native input via the embedded OInput's inputProps.
    * @since NEXT
    */
-  ariaLabel: {
-    type: String,
+  inputProps: {
+    type: Object as PropType<AttrPropsT>,
   },
 };
 

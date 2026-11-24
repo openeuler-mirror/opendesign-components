@@ -407,9 +407,11 @@ defineExpose({
       :readonly="readonly"
       :input-id="startInputId"
       :placeholder="props.placeholderStart ?? t('timePicker.startTime')"
-      :aria-label="props.ariaLabel ?? props.placeholderStart ?? t('timePicker.startTime')"
-      :aria-described-by="props.ariaDescribedBy"
-      :aria-required="props.ariaRequired"
+      :input-props="{
+        'aria-label': props.ariaLabel ?? props.placeholderStart ?? t('timePicker.startTime'),
+        'aria-describedby': props.ariaDescribedBy,
+        'aria-required': props.ariaRequired,
+      }"
       :max-length="props.format?.length ?? 8"
       :input-on-outlimit="false"
       show-length="never"
@@ -442,9 +444,11 @@ defineExpose({
       :disabled="effectiveDisabled"
       :readonly="readonly"
       :placeholder="props.placeholderEnd ?? t('timePicker.endTime')"
-      :aria-label="props.ariaLabel ?? props.placeholderEnd ?? t('timePicker.endTime')"
-      :aria-described-by="props.ariaDescribedBy"
-      :aria-required="props.ariaRequired"
+      :input-props="{
+        'aria-label': props.ariaLabel ?? props.placeholderEnd ?? t('timePicker.endTime'),
+        'aria-describedby': props.ariaDescribedBy,
+        'aria-required': props.ariaRequired,
+      }"
       :max-length="props.format?.length ?? 8"
       :input-on-outlimit="false"
       show-length="never"

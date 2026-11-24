@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, computed } from 'vue';
+import { ref, watch, onMounted, computed, useAttrs } from 'vue';
 import { OInput } from '../input';
 import { InBox } from '../_components/in-box';
 import { ipInputProps, type IpSegment } from './types';
@@ -12,8 +12,15 @@ type InstanceOfOInputT = InstanceType<typeof OInput>;
 
 const props = defineProps(ipInputProps);
 
-// IP 输入组可访问名称：显式 ariaLabel 优先，未传回退 i18n 默认词条
+// 用户透传的根级属性（未声明同名 prop，aria-label 原样反射在 attrs 里）
+const attrs = useAttrs();
+
 const { t } = useI18n();
+
+/**
+ * 组可访问名称：用户透传的 aria-label 优先（空串为合法用户值），未传兑 i18n 默认词条
+ */
+const groupAriaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('ipInput.group'));
 
 const emit = defineEmits<{
   /**
@@ -160,7 +167,7 @@ onMounted(() => {
   <InBox
     class="o-ip-input"
     role="group"
-    :aria-label="props.ariaLabel ?? t('ipInput.group')"
+    :aria-label="groupAriaLabel"
     :color="color"
     :size="effectiveSize"
     :disabled="effectiveDisabled"

@@ -1,6 +1,7 @@
 import { ExtractPropTypes, PropType } from 'vue';
 import type { SizeT, RoundT, VariantT, Color2T } from '../_utils/types';
 import { inTextareaProps } from '../_components/in-textarea/types';
+import type { AttrPropsT } from '../../../_utils/types';
 
 export const textareaProps = {
   ...inTextareaProps,
@@ -33,6 +34,21 @@ export const textareaProps = {
   variant: {
     type: String as PropType<VariantT>,
     default: 'outline',
+  },
+  /**
+   * @zh-CN 收拢透传给内部原生 textarea 的 DOM 属性，整个对象转发给 InTextarea 的 textareaProps
+   * （如 { role: 'textbox', 'aria-label': '备注' }）。
+   * 所有权矩阵：
+   * - 组件提供默认值的 key（用户 key 优先，没传时组件填默认）：aria-invalid 未传时联动 color="danger" 镜像
+   *   校验失败状态；aria-describedby 未传时拼接表单项校验消息 id（用户 key 在前）；
+   * - 组件接管的 key（同名 key 不生效，模板上显式绑定在 v-bind 展开之后，用户改值走一等 prop）：
+   *   id（走 textareaId）、value、placeholder、readonly、disabled、rows、cols、aria-disabled；
+   * - 其余 key 是组件不认识的属性，原样透传到内部 textarea。
+   * @en-US DOM attributes forwarded to the native textarea via InTextarea's textareaProps.
+   * @since NEXT
+   */
+  textareaProps: {
+    type: Object as PropType<AttrPropsT>,
   },
 };
 

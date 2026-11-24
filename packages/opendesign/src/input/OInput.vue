@@ -74,15 +74,19 @@ const {
 const inInputRef = ref<InstanceType<typeof InInput>>();
 
 /**
- * 校验失败状态：显式传 ariaInvalid 优先，否则 color 为 danger 时联动镜像（校验失败状态）
+ * 合并后的 input 属性袋：用户 key 优先，组件只兑用户没给的。
+ * aria-invalid 未传时联动 color="danger" 镜像校验失败状态；
+ * aria-describedby 未传时拼接表单项校验消息 id（用户 key 在前，符合 aria 多 id 空格分隔语义）。
+ * 合并只在 OInput 这一层做，InInput 层零合并（每层只裁决自己拥有的 key）。
  */
-const effectiveAriaInvalid = computed(() => props.ariaInvalid ?? (color.value === 'danger' || undefined));
-
-/**
- * 辅助描述关联：显式传入的 ariaDescribedBy 与表单项校验消息 id 共存拼接
- * （显式在前、自动关联在后，符合 aria 规范多 id 空格分隔语义）
- */
-const effectiveAriaDescribedBy = computed(() => [props.ariaDescribedBy, describedById.value].filter(Boolean).join(' ') || undefined);
+const mergedInputProps = computed(() => {
+  const bag = props.inputProps ?? {};
+  return {
+    ...bag,
+    'aria-invalid': bag['aria-invalid'] ?? (color.value === 'danger' || undefined),
+    'aria-describedby': [bag['aria-describedby'], describedById.value].filter(Boolean).join(' ') || undefined,
+  };
+});
 
 const onInput = (e: Event, value: string) => {
   emits('input', e, value);
@@ -199,19 +203,10 @@ defineExpose({
                   'inputOnOutlimit',
                   'showLength',
                   'onlyNumericInput',
-                  // aria 透传 props：转发到 InInput 的原生 input
-                  'role',
-                  'ariaLabel',
-                  'ariaExpanded',
-                  'ariaHaspopup',
-                  'ariaControls',
-                  'ariaActiveDescendant',
-                  'ariaRequired',
                 ]),
+                inputProps: mergedInputProps,
                 clearable: effectiveClearable,
                 disabled: effectiveDisabled,
-                ariaInvalid: effectiveAriaInvalid,
-                ariaDescribedBy: effectiveAriaDescribedBy,
                 onChange: onChange,
                 onInput: onInput,
                 onFocus: onFocus,
