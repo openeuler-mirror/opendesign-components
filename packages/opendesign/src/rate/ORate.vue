@@ -14,7 +14,7 @@ const attrs = useAttrs();
 const { t } = useI18n();
 
 // 评分组可访问名称：用户透传 aria-label 优先，未传回退 i18n 默认词条
-const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('rate.group'));
+const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) || t('rate.group'));
 
 const emits = defineEmits<{
   (e: 'update:modelValue', val: number): void;

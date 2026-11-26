@@ -266,7 +266,7 @@ const activeDescendantId = computed<string | undefined>(() => {
  */
 const mergedInputProps = computed<AttrPropsT>(() => ({
   ...props.inputProps,
-  'aria-label': props.inputProps?.['aria-label'] ?? (props.placeholder || undefined),
+  'aria-label': props.inputProps?.['aria-label'] || props.placeholder || undefined,
 }));
 
 watchEffect(() => {

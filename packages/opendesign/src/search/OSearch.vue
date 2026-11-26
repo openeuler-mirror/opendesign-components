@@ -17,7 +17,7 @@ const props = defineProps(searchProps);
 // 搜索地标可访问名称：用户透传 aria-label 优先，未传回退 i18n 默认词条
 const { t } = useI18n();
 const attrs = useAttrs();
-const searchAriaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('search.group'));
+const searchAriaLabel = computed(() => (attrs['aria-label'] as string | undefined) || t('search.group'));
 
 const emits = defineEmits<{
   /**

@@ -11,7 +11,7 @@ const props = defineProps(checkboxGroupProps);
 // 复选组可访问名称：用户透传 aria-label 优先，未传回退 i18n 默认词条（与 ORadioGroup 同构）
 const { t } = useI18n();
 const attrs = useAttrs();
-const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('checkbox.group'));
+const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) || t('checkbox.group'));
 
 const emits = defineEmits<{
   (e: 'update:modelValue', val: Array<string | number>): void;

@@ -104,7 +104,7 @@ const optionsId = computed(() => `${sourceId.value}-options`);
  */
 const mergedInputProps = computed<AttrPropsT>(() => {
   const userInputProps = props.inputProps ?? {};
-  const ariaLabel = userInputProps['aria-label'] ?? (props.placeholder || undefined);
+  const ariaLabel = userInputProps['aria-label'] || props.placeholder || undefined;
   return { ...userInputProps, 'aria-label': ariaLabel };
 });
 /** 面板上报的高亮项 DOM id（aria-activedescendant 指向值），仅面板展开时透传给 combobox input */

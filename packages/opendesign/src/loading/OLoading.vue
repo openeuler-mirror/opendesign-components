@@ -10,9 +10,10 @@ const props = defineProps(loadingProps);
 
 const attrs = useAttrs();
 
-// 加载层可访问名称：用户透传 aria-label 优先，未传回退 label 文本
-// （label 空串与「不渲染 label 文本」的渲染条件一致，按未传维持 ||）
-const loadingAriaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? (props.label || undefined));
+// 加载层可访问名称：未传 aria-label 时回退 label 文本
+// （label 空串与「不渲染 label 文本」的渲染条件一致，维持 ||）；
+// 用户显式传入时由透传替换语义直接落弹层根
+const loadingAriaLabel = computed(() => (attrs['aria-label'] as string | undefined) || props.label || undefined);
 
 const emits = defineEmits<{
   /**

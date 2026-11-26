@@ -18,7 +18,7 @@ const attrs = useAttrs();
 // figure 可访问名称：非链接模式下用户透传 aria-label 优先，未传回退 alt 文本（alt 空串按
 // 未传）；链接模式默认不输出（保留原生 link 语义，避免覆盖链接文本），用户显式透传可覆盖
 // （Vue 透传固有覆盖，已知边界接受）
-const figureAriaLabel = computed(() => (props.href ? undefined : ((attrs['aria-label'] as string | undefined) ?? (props.alt || undefined))));
+const figureAriaLabel = computed(() => (props.href ? undefined : (attrs['aria-label'] as string | undefined) || props.alt || undefined));
 
 const emits = defineEmits<{
   /**

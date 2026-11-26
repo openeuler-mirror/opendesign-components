@@ -120,12 +120,12 @@ const { t } = useI18n();
  */
 const effectiveStartInputProps = computed(() => ({
   ...props.inputProps,
-  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) ?? props.placeholderStart ?? t('timePicker.startTime'),
+  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) || props.placeholderStart || t('timePicker.startTime'),
 }));
 
 const effectiveEndInputProps = computed(() => ({
   ...props.inputProps,
-  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) ?? props.placeholderEnd ?? t('timePicker.endTime'),
+  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) || props.placeholderEnd || t('timePicker.endTime'),
 }));
 
 const inBoxRef = ref<InstanceType<typeof InBox>>();

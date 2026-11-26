@@ -187,7 +187,7 @@ provide(tourKey, {
           trigger="none"
           class="o-tour-popup"
           role="dialog"
-          :aria-label="props.ariaLabel ?? t('tour.step')"
+          :aria-label="props.ariaLabel || t('tour.step')"
           :visible="showTour"
           :target-rect="popupTargetRect"
           :position="mergedPosition"

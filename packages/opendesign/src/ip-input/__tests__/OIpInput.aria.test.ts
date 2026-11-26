@@ -26,8 +26,9 @@ describe('ARIA — OIpInput', () => {
     expect((explicit.container.querySelector('.o-ip-input') as HTMLElement).getAttribute('aria-label')).toBe('服务器地址');
   });
 
-  test('透传空串 aria-label 为合法用户值，不换兑底词条', async () => {
-    // 空串是显式清空语义，?? 不会把它换成 i18n 兑底
+  test('透传空串 aria-label 原样落根元素（Vue fallthrough 替换语义）', async () => {
+    // 根元素显式绑定的默认词条会被用户透传值替换（Vue 透传替换语义），
+    // 空串同样原样落 DOM——组件 computed 的兑底仅对未传场景生效
     const screen = render(OIpInput, { props: { modelValue: '192.168.1.1' }, attrs: { 'aria-label': '' } });
     await flush();
     expect((screen.container.querySelector('.o-ip-input') as HTMLElement).getAttribute('aria-label')).toBe('');
