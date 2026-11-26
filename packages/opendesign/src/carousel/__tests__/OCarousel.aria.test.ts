@@ -49,6 +49,25 @@ describe('ARIA — 轮播', () => {
     expect(items[2].getAttribute('aria-label')).not.toBe(items[0].getAttribute('aria-label'));
   });
 
+  test('指示器 indicatorClick=true 时带 role=button，默认（不可点击）无 role', async () => {
+    const clickable = render(OCarousel, {
+      props: { indicatorClick: true },
+      slots: { default: () => [h('div', 'A'), h('div', 'B')] },
+    });
+    await flush();
+    const item = clickable.container.querySelector('.o-carousel-indicator-item') as HTMLElement;
+    // 可点击的指示器补 button 语义，可访问名称才能进无障碍树（GEO/AI 可读）
+    expect(item.getAttribute('role')).toBe('button');
+
+    const silent = render(OCarousel, {
+      slots: { default: () => [h('div', 'A'), h('div', 'B')] },
+    });
+    await flush();
+    const silentItem = silent.container.querySelector('.o-carousel-indicator-item') as HTMLElement;
+    // 非交互时不宣称交互角色，避免无键盘支持的可聚焦伪按钮
+    expect(silentItem.getAttribute('role')).toBeNull();
+  });
+
   test('切换幻灯片后 aria-current 跟随移动', async () => {
     const screen = render(OCarousel, {
       props: { indicatorClick: true },
