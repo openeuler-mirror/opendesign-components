@@ -193,8 +193,8 @@ describe('无障碍契约（ARIA）— 可访问名称', () => {
     expect(thumb.getAttribute('aria-label')).toBeTruthy();
   });
 
-  test('OSlider thumbProps - 显式传 ariaLabel key 时优先渲染', async () => {
-    const screen = render(OSlider, { props: { modelValue: 30, thumbProps: { ariaLabel: '音量' } } });
+  test('OSlider thumbProps - 显式传 aria-label key 时优先渲染', async () => {
+    const screen = render(OSlider, { props: { modelValue: 30, thumbProps: { 'aria-label': '音量' } } });
     await flush();
     const thumb = screen.container.querySelector('.o-slider-btn-wrap') as HTMLElement;
     expect(thumb.getAttribute('aria-label')).toBe('音量');
@@ -220,8 +220,8 @@ describe('无障碍契约（ARIA）— 可访问名称', () => {
     expect(thumbs[1].getAttribute('aria-label')).toContain('（最小值）');
   });
 
-  test('OSlider range - thumbProps 传 ariaLabel 时后缀拼在调用者文案上', async () => {
-    const screen = render(OSlider, { props: { range: true, modelValue: [20, 80], thumbProps: { ariaLabel: '价格区间' } } });
+  test('OSlider range - thumbProps 传 aria-label 时后缀拼在调用者文案上', async () => {
+    const screen = render(OSlider, { props: { range: true, modelValue: [20, 80], thumbProps: { 'aria-label': '价格区间' } } });
     await flush();
     const thumbs = screen.container.querySelectorAll('.o-slider-btn-wrap');
     expect(thumbs[0].getAttribute('aria-label')).toBe('价格区间 （最小值）');
@@ -237,5 +237,13 @@ describe('无障碍契约（ARIA）— 可访问名称', () => {
     // modelValue 同理：值镜像 OSlider prop，袋内同名 key 被丢弃
     expect(thumbs[0].getAttribute('aria-valuenow')).toBe('20');
     expect(thumbs[1].getAttribute('aria-valuenow')).toBe('80');
+  });
+
+  test('OSlider thumbProps - 未建模 key（title）原样转发给把手根元素', async () => {
+    const screen = render(OSlider, { props: { modelValue: 30, thumbProps: { title: '把手提示' } } });
+    await flush();
+    const thumb = screen.container.querySelector('.o-slider-btn-wrap') as HTMLElement;
+    // 袋内长尾 key 经 v-bind 展开落到 OSliderButton，未声明为 prop 时 fallthrough 到把手根元素
+    expect(thumb.getAttribute('title')).toBe('把手提示');
   });
 });

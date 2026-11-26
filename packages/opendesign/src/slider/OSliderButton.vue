@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, reactive, toRefs, inject, ref, CSSProperties, ComputedRef, watch, onMounted, onUnmounted } from 'vue';
+import { computed, reactive, toRefs, inject, ref, useAttrs, CSSProperties, ComputedRef, watch, onMounted, onUnmounted } from 'vue';
 import { OPopover } from '../popover';
 import { ArrowLeft, ArrowRight, ArrowDown, ArrowUp, Home, End, pageDown, pageUp } from '../_utils/keycode';
 import { mergeClass } from '../_utils/vue-utils';
@@ -8,6 +8,7 @@ import { sliderInjectKey } from './provide';
 import { sliderButtonProps, type SliderButtonInitData } from './types';
 
 const props = defineProps(sliderButtonProps);
+const attrs = useAttrs();
 const { t } = useI18n();
 const emit = defineEmits<{
   /**
@@ -45,11 +46,11 @@ const showToolTip = computed(() => {
 });
 
 /**
- * @description 可访问名称：base 优先取调用者 ariaLabel，缺省回退 i18n 默认；
- * 范围模式下按实际值拼（最小值）/（最大值）后缀区分双把手（i18n 词条，随语言环境变化）
+ * @description 可访问名称：优先取透传的 aria-label（thumbProps 袋 kebab key，经 $attrs 落到把手），
+ * 缺省回退 i18n 默认；范围模式下按实际值拼（最小值）/（最大值）后缀区分双把手（i18n 词条，随语言环境变化）
  */
 const ariaLabelText = computed(() => {
-  const base = props.ariaLabel ?? t('slider.slider');
+  const base = (attrs['aria-label'] as string | undefined) || t('slider.slider');
   if (!props.range) {
     return base;
   }
@@ -285,6 +286,7 @@ defineExpose({
 <template>
   <div
     ref="button"
+    v-bind="$attrs"
     class="o-slider-btn-wrap"
     :class="{ 'o-slider-btn-wrap-hover': showToolTip && !props.showSolidCircle && !disabled }"
     :style="wrapperStyle"
