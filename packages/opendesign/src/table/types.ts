@@ -1,4 +1,5 @@
 import { StyleValue, ExtractPropTypes, PropType } from 'vue';
+import type { AttrPropsT } from '../_utils/types';
 
 export interface TableColumnT {
   key: string;
@@ -107,6 +108,19 @@ export const tableProps = {
   highlightCurrentRow: {
     type: Boolean,
     default: false,
+  },
+  /**
+   * @zh-CN 透传给内层 `<table>` 元素的属性袋，如 { 'aria-label': '统计表' }。
+   * 袋内 key 是 DOM 属性名（kebab-case，与 inputProps 等袋一致）。
+   * `<table>` 上无组件建模 key，全部 key 原样落到 `<table>` 元素；
+   * 组件根元素（外层 div）不接收袋内 key，仍走 attrs 透传通道。
+   * @en-US Attribute bag forwarded to the inner `<table>` element,
+   * e.g. { 'aria-label': 'Stats' }. Keys are DOM attribute names (kebab-case).
+   * No takeover keys on `<table>` — all keys land on the table element as-is.
+   * @since NEXT
+   */
+  tableProps: {
+    type: Object as PropType<AttrPropsT>,
   },
 } as const;
 
