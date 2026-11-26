@@ -15,7 +15,7 @@ import OTextarea from '../OTextarea.vue';
 import OForm from '../../form/OForm.vue';
 import OFormItem from '../../form/OFormItem.vue';
 import { flush } from '../../../__tests__/_helpers/dom';
-import type { AttrPropsT } from '../../../../_utils/types';
+import type { AttrPropsT } from '../../_utils/types';
 
 /**
  * 渲染 OTextarea 并返回内部原生 textarea 元素。

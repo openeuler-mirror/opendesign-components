@@ -3,7 +3,7 @@ import { type PopupPositionT } from '../popup/types';
 import type { SizeT, DirectionT } from '../_utils/types';
 import { isNumber, isArray } from '../_utils/is';
 import type OSliderButton from './OSliderButton.vue';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 export type Arrayable<T> = T | T[];
 
@@ -44,7 +44,7 @@ export const sliderProps = {
    * 而非 DOM 属性名（与 InInput inputProps 袋的 kebab-case key 相反）。
    * 所有权矩阵：
    * - 组件提供默认值的 key（用户 key 优先，没传时组件填默认）：
-   *   ariaLabel 未传时由把手内 i18n 词条兜底，range 模式自动拼 (min)/(max) 后缀；
+   *   ariaLabel 未传时由把手内 i18n 词条兜底，range 模式自动拼（最小值）/（最大值）后缀；
    * - 组件接管的 key（同名 key 不生效，值跟随 OSlider 一等 prop 与内部状态，用户改值走一等 prop）：
    *   modelValue、range、position、wrapClass、direction、showSolidCircle、showPopover；
    * - 其余 key 是组件不认识的参数，原样转发给把手。

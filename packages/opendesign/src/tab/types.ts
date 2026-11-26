@@ -1,6 +1,6 @@
 import { ExtractPropTypes, PropType } from 'vue';
 import type { RoundT, SizeT } from '../_utils/types';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 export const TabVariantTypes = ['solid', 'text', 'button'] as const;
 export type TabVariantT = (typeof TabVariantTypes)[number];

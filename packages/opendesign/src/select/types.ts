@@ -2,7 +2,7 @@ import { PopupPositionT, PopupTriggerT } from '../popup';
 import { ExtractPropTypes, PropType, VNodeChild } from 'vue';
 import type { SizeT, RoundT, VariantT, Color2T } from '../_utils/types';
 import { virtualListProps } from '../virtual-list';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 export const OptionWidthModeTypes = ['auto', 'min-width', 'width'] as const;
 export type OptionWidthModeT = (typeof OptionWidthModeTypes)[number];

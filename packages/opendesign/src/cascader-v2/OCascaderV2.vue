@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, provide, ref, useAttrs, useId, watch, nextTick } from 'vue';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 import { IconChevronDown, IconClose, IconLoading } from '../_utils/icons';
 import { OPopup } from '../popup';
 import { OPopover } from '../popover';

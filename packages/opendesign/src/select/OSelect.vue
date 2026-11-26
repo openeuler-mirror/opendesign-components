@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, h, nextTick, provide, ref, useId, watch, watchEffect } from 'vue';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 import { useResizeObserver } from '@vueuse/core';
 import { defaultSize } from '../_utils/global';
 import { IconChevronDown, IconClose, IconLoading } from '../_utils/icons';

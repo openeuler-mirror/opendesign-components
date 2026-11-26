@@ -3,7 +3,7 @@ import { ExtractPropTypes, PropType } from 'vue';
 import { PopupPositionT, PopupTriggerT } from '../popup';
 import { inputProps } from '../input';
 import { selectProps } from '../select';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 /**
  * @zh-CN 禁用小时的判断函数，返回被禁用的小时数组

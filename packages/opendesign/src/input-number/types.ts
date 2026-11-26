@@ -1,7 +1,7 @@
 import { ExtractPropTypes, PropType } from 'vue';
 
 import { inputProps } from '../input/types';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 const { size, round, color, variant, placeholder, readonly, disabled, autoWidth, format, inputId } = inputProps;
 

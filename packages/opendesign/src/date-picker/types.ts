@@ -4,7 +4,7 @@ import { PopupPositionT, PopupTriggerT } from '../popup';
 import { inputProps } from '../input';
 import { selectProps } from '../select';
 import { timePickerProps, DisabledHoursFn, DisabledMinutesFn, DisabledSecondsFn } from '../time-picker';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 export type { DisabledHoursFn, DisabledMinutesFn, DisabledSecondsFn };
 /**

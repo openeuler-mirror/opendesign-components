@@ -1,6 +1,6 @@
 import { BaseScrollerPropsT } from '../..//scrollbar';
 import { ExtractPropTypes, PropType } from 'vue';
-import type { AttrPropsT } from '../../../../_utils/types';
+import type { AttrPropsT } from '../../_utils/types';
 
 export const TextareaResizeTypes = ['both', 'horizontal', 'h', 'vertical', 'v', 'none'] as const;
 export type TextareaResizeT = (typeof TextareaResizeTypes)[number];
