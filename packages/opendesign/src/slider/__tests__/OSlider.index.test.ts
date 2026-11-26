@@ -200,15 +200,15 @@ describe('无障碍契约（ARIA）— 可访问名称', () => {
     expect(thumb.getAttribute('aria-label')).toBe('音量');
   });
 
-  test('OSlider range - 双把手 aria-label 按实际值区分 min / max', async () => {
+  test('OSlider range - 双把手 aria-label 按实际值区分最小值 / 最大值（i18n 后缀）', async () => {
     const screen = render(OSlider, { props: { range: true, modelValue: [20, 80] } });
     await flush();
     const thumbs = screen.container.querySelectorAll('.o-slider-btn-wrap');
     expect(thumbs.length).toBe(2);
-    expect(thumbs[0].getAttribute('aria-label')).toContain('(min)');
-    expect(thumbs[0].getAttribute('aria-label')).not.toContain('(max)');
-    expect(thumbs[1].getAttribute('aria-label')).toContain('(max)');
-    expect(thumbs[1].getAttribute('aria-label')).not.toContain('(min)');
+    expect(thumbs[0].getAttribute('aria-label')).toContain('（最小值）');
+    expect(thumbs[0].getAttribute('aria-label')).not.toContain('（最大值）');
+    expect(thumbs[1].getAttribute('aria-label')).toContain('（最大值）');
+    expect(thumbs[1].getAttribute('aria-label')).not.toContain('（最小值）');
   });
 
   test('OSlider range - modelValue 初始即交叉（[70, 30]）时后缀仍与值方向匹配', async () => {
@@ -216,16 +216,16 @@ describe('无障碍契约（ARIA）— 可访问名称', () => {
     await flush();
     const thumbs = screen.container.querySelectorAll('.o-slider-btn-wrap');
     // 第一个把手持有值 70，第二个持有值 30，后缀按值判定而非把手序号
-    expect(thumbs[0].getAttribute('aria-label')).toContain('(max)');
-    expect(thumbs[1].getAttribute('aria-label')).toContain('(min)');
+    expect(thumbs[0].getAttribute('aria-label')).toContain('（最大值）');
+    expect(thumbs[1].getAttribute('aria-label')).toContain('（最小值）');
   });
 
-  test('OSlider range - thumbProps 传 ariaLabel 时 min / max 后缀拼在调用者文案上', async () => {
+  test('OSlider range - thumbProps 传 ariaLabel 时后缀拼在调用者文案上', async () => {
     const screen = render(OSlider, { props: { range: true, modelValue: [20, 80], thumbProps: { ariaLabel: '价格区间' } } });
     await flush();
     const thumbs = screen.container.querySelectorAll('.o-slider-btn-wrap');
-    expect(thumbs[0].getAttribute('aria-label')).toBe('价格区间 (min)');
-    expect(thumbs[1].getAttribute('aria-label')).toBe('价格区间 (max)');
+    expect(thumbs[0].getAttribute('aria-label')).toBe('价格区间 （最小值）');
+    expect(thumbs[1].getAttribute('aria-label')).toBe('价格区间 （最大值）');
   });
 
   test('OSlider thumbProps - 组件接管的 key（range/modelValue）袋内同名 key 不生效', async () => {

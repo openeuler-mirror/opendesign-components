@@ -45,7 +45,7 @@ describe('ARIA — OAvatar', () => {
     const bare = render(OAvatar, { props: { url: IMG_URL } });
     await flush();
     const bareImg = bare.container.querySelector('.o-avatar img') as HTMLImageElement;
-    expect(bareImg.alt).toBe('avatar');
+    expect(bareImg.alt).toBe('头像');
   });
 
   test('图片模式 alt 空串按未传处理，取默认兜底值（裁决维持 ||）', async () => {

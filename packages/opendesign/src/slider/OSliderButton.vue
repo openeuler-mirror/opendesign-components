@@ -46,14 +46,14 @@ const showToolTip = computed(() => {
 
 /**
  * @description 可访问名称：base 优先取调用者 ariaLabel，缺省回退 i18n 默认；
- * 范围模式下按实际值拼英文 (min)/(max) 后缀区分双把手，不走 i18n
+ * 范围模式下按实际值拼（最小值）/（最大值）后缀区分双把手（i18n 词条，随语言环境变化）
  */
 const ariaLabelText = computed(() => {
   const base = props.ariaLabel ?? t('slider.slider');
   if (!props.range) {
     return base;
   }
-  return `${base} ${props.isMin ? '(min)' : '(max)'}`;
+  return `${base} ${t(props.isMin ? 'slider.min' : 'slider.max')}`;
 });
 
 const currentPosition = computed(() => {
