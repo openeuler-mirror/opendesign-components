@@ -1,4 +1,4 @@
-# 三个测试文件的职责边界
+# 测试文件职责边界与放置规则
 
 > 用于：判断某个测试维度应该放哪个文件。
 
@@ -6,16 +6,17 @@
 
 ## 文件放置规则
 
-### Vue 组件（`.vue` SFC）— 三文件结构
+### Vue 组件（`.vue` SFC）— 四文件结构
 
 ```
 src/<ComponentName>/__tests__/
 ├── OComponent.index.test.ts        # 结构 + 行为 + token wiring
+├── OComponent.aria.test.ts        # 无障碍契约（role / aria-* 镜像 / 互链 id 派生）
 ├── OComponent.responsive.test.ts   # 视口 × size 尺寸数值
 └── OComponent.ssr.test.ts          # SSR + hydration
 ```
 
-文件名固定：`<ComponentName>.<type>.test.ts`。**只有这 3 种 type**，不要新建 `*.visual.test.ts` / `*.a11y.test.ts` 等——理由见根 SKILL.md「合并教训」段（先合再分，不要一上来就拆细）。唯一例外是 `*.ssr-node-env.test.ts`（Node 环境模拟）：仅在组件 setup 同步段触达浏览器全局变量（如 `ResizeObserver`）时创建，且因模块级单例隔离的硬性要求必须独立成文件（见 `*.ssr.test.ts` 章节的「Node 环境模拟」），不属于常规拆分。
+文件名固定：`<ComponentName>.<type>.test.ts`，type 共 4 种：`index` / `aria` / `responsive` / `ssr`。`aria` 是 1.3.x GEO 改造中从 `index` 膨胀拆出的独立维度（role/aria-_ 输出、互链 id 同源、袋内属性优先级），其余仍不要新建 `_.visual.test.ts`等——理由见根 SKILL.md「合并教训」段（先合再分；aria 是已经大到值得单开的例外）。唯一例外是`_.ssr-node-env.test.ts`（Node 环境模拟）：仅在组件 setup 同步段触达浏览器全局变量（如 `ResizeObserver`）时创建，且因模块级单例隔离的硬性要求必须独立成文件（见 `_.ssr.test.ts` 章节的「Node 环境模拟」），不属于常规拆分。
 
 ### 纯函数 / composable / 指令（`.ts`）— 同级放置
 
@@ -293,6 +294,28 @@ describe('插槽契约（具名插槽）', () => {
   });
 });
 ```
+
+---
+
+## `*.aria.test.ts`
+
+### 测什么
+
+- **角色与状态镜像**：`role`（有无、opt-in/默认）、`aria-expanded` / `aria-selected` / `aria-checked` / `aria-disabled` / `aria-busy` / `aria-invalid` 等状态属性的输出与翻转；**断值不断存在**（`toBe('true')` 而非 `toBeTruthy()`）
+- **互链 id 同源**：`aria-labelledby` / `aria-controls` / `aria-activedescendant` / `label[for]` 指向的目标元素真实存在且 id 一致（双向往返断言）；源头 id 派生规则（用户 id 优先 → `useId` 兑底 → 后缀派生）
+- **可访问名称兜底链**：attrs 透传优先 → i18n 词条/placeholder 兑底；空串语义按裁决维持 `||`（按未传）；词条断言 pin 实际文案而非 `toBeTruthy()`
+- **属性袋优先级**：对象 prop（`inputProps` 等）展开恒在显式绑定之前——组件接管 key 袋内不生效、组件兑底 key 用户优先，两类各至少一条用例
+- **形态矩阵**：组件有「单选/多选」「单值/范围」双形态时（如 OSelect 主框与 tag 搜索框），按形态逐格对齐同一套 aria 契约，不以主形态绿为全绿
+
+### 不测什么
+
+- ❌ axe-core 全页审计、Tab 顺序 / focus trap（→ E2E，见根 SKILL.md「不支持的维度」§6/§8）
+- ❌ 键盘可达性（tabindex/keydown 属行为层，随动态契约或单独跟进）
+- ❌ 颜色 token wiring（→ index）
+
+### 清理约定
+
+弹层/teleport 类组件（popup/popover/dialog/tour 等）需 `afterEach` 清理 body 残留节点；清理选择器用真实存在的类名（弹层根为 `.o-popup` / `.o-layer`），避免形同虚设的假清理。
 
 ---
 
@@ -634,6 +657,10 @@ describe('SSR 契约（客户端水合）', () => {
 | ----------------------------------------------------- | ----------------- | -------------------------------------- |
 | `prop=X` 注入了哪个 class                             | **index**         | 静态契约                               |
 | `prop=X` 默认值是什么                                 | **index**         | 静态契约                               |
+| role / aria-\* 属性输出与状态翻转                     | **aria**          | 无障碍契约（断值不断存在）             |
+| 互链 id 指向目标存在且同源（labelledby/controls/for） | **aria**          | 无障碍契约                             |
+| 可访问名称兑底链与空串语义                            | **aria**          | 无障碍契约                             |
+| 属性袋接管 key / 兑底 key 优先级                      | **aria**          | 无障碍契约                             |
 | token wiring（base/hover/active/disabled 4 态不重复） | **index**         | 静态契约的视觉部分                     |
 | variant 视觉语义（outline 有 border / solid 有 bg）   | **index**         | 静态契约的视觉部分                     |
 | 用户点击/键盘触发某事件                               | **index**         | 动态契约                               |

@@ -47,7 +47,8 @@
 
 - **组件规模与形状:** 组件数、命名约定、props/类型定义在哪(`types.ts`/`defineProps`/JSDoc 等)——审计时要读的对象。
 - **组件内结构化数据:** 组件内有无 JSON-LD/schema.org(不该有,见「不要做」);`llms.txt`/`robots.txt`/组件目录/MCP 属 L2/L3 或 (c),不在 L1 渲染产物审计内。
-- **ARIA 基线(全库普查):** 数 `role`/`aria-*` 出现次数;状态是镜像到 CSS class 还是 ARIA;复合控件是 `<div @click>` 还是语义元素;弹层有无 `role=dialog`/焦点 trap;有无 landmark。记录原生 seam(已用原生 `<button>`/`<input>`/`<table>`/`<form>` 的组件)——改造在其上加 ARIA,而非重写。
+- **ARIA 基线（全库普查）:** 数 `role`/`aria-*` 出现次数;状态是镜像到 CSS class 还是 ARIA;复合控件是 `<div @click>` 还是语义元素;弹层有无 `role=dialog`/焦点 trap;有无 landmark。记录原生 seam(已用原生 `<button>`/`<input>`/`<table>`/`<form>` 的组件)——改造在其上加 ARIA,而非重写。
+- **双形态组件的形态矩阵:** 组件存在「形态 A/B」双态(单选/多选、单值/范围、主输入框/内联搜索框)时,aria 语义常只在主形态齐备、次形态漏改(OSelect 多选 tag 搜索框缺 combobox 五件套、TimeRangePanel 漏 dialog 可访问名称均为实例)。审计与补齐时按形态矩阵逐格核对,不以主形态绿为全绿。
 
 ## 诚实张力:在 L1 内,b 压过 a
 

@@ -160,12 +160,13 @@ expect(cbB).toHaveBeenCalled(); // B 仍正常
 
 ## 测试文件职责
 
-| 文件                     | 测什么                                                                                                                                                                                                | 不测什么                    | 详细                                                            |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------- |
-| `*.index.test.ts`        | **5 维度 describe**：静态契约（DOM/class/默认值/单主题视觉语义） + 动态契约（emit/键盘/阻断） + 视觉契约（双主题 token wiring） + 子配置契约 + 插槽契约                                               | 像素值、响应式断点尺寸、SSR | [three-file-structure.md](./references/three-file-structure.md) |
-| `*.responsive.test.ts`   | 视口 × size 的尺寸数值（字面 px 精确比对 / token 链变量变化断言 / 级联一致性）                                                                                                                        | 颜色、行为                  | [three-file-structure.md](./references/three-file-structure.md) |
-| `*.ssr.test.ts`          | renderToString 不抛 + console.warn 为主的水合 mismatch 检测（用 `test.fails` 标记已知问题）                                                                                                           | 视觉、布局                  | [three-file-structure.md](./references/three-file-structure.md) |
-| `*.ssr-node-env.test.ts` | Node 环境模拟（`runWithoutGlobals` 删除 `ResizeObserver` 等浏览器全局变量）下 `renderSSR` 不抛——抓「setup 顶层访问浏览器 API」类 SSR 崩溃；须独立成文件（模块级单例隔离，见 three-file-structure.md） | 视觉、布局、水合 mismatch   | [three-file-structure.md](./references/three-file-structure.md) |
+| 文件                     | 测什么                                                                                                                                                                                                | 不测什么                                | 详细                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------- |
+| `*.index.test.ts`        | **5 维度 describe**：静态契约（DOM/class/默认值/单主题视觉语义） + 动态契约（emit/键盘/阻断） + 视觉契约（双主题 token wiring） + 子配置契约 + 插槽契约                                               | 像素值、响应式断点尺寸、SSR、无障碍契约 | [three-file-structure.md](./references/three-file-structure.md) |
+| `*.aria.test.ts`         | 无障碍契约：role/aria-\* 镜像（断值不断存在）、互链 id 同源、可访问名称兑底链与空串语义、属性袋优先级、双形态组件的形态矩阵                                                                           | 键盘可达性、颜色 token                  | [three-file-structure.md](./references/three-file-structure.md) |
+| `*.responsive.test.ts`   | 视口 × size 的尺寸数值（字面 px 精确比对 / token 链变量变化断言 / 级联一致性）                                                                                                                        | 颜色、行为                              | [three-file-structure.md](./references/three-file-structure.md) |
+| `*.ssr.test.ts`          | renderToString 不抛 + console.warn 为主的水合 mismatch 检测（用 `test.fails` 标记已知问题）                                                                                                           | 视觉、布局                              | [three-file-structure.md](./references/three-file-structure.md) |
+| `*.ssr-node-env.test.ts` | Node 环境模拟（`runWithoutGlobals` 删除 `ResizeObserver` 等浏览器全局变量）下 `renderSSR` 不抛——抓「setup 顶层访问浏览器 API」类 SSR 崩溃；须独立成文件（模块级单例隔离，见 three-file-structure.md） | 视觉、布局、水合 mismatch               | [three-file-structure.md](./references/three-file-structure.md) |
 
 ---
 
@@ -452,13 +453,14 @@ test.fails('ODataTable slot=td_${key} - 替换指定列每一行的单元格内�
 
 所有组件统一按以下维度拆分 describe，**按组件实际有的维度取**，没有的维度不写空 describe：
 
-| #   | describe 名称                      | 测什么                                     | 适用条件                 |
-| --- | ---------------------------------- | ------------------------------------------ | ------------------------ |
-| 1   | 静态契约（按 types.ts 属性）       | DOM / class / 默认值 / 单主题视觉语义      | 所有组件必有             |
-| 2   | 动态契约（用户交互 → 组件响应）    | emit / 键盘 / disabled 阻断 / exposed 方法 | 有交互的组件（T2+）      |
-| 3   | 视觉契约（双主题 light / dark）    | 所有 THEMES 循环的 token wiring 断言       | 有颜色/状态 token 的组件 |
-| 4   | 子配置契约（按 <ConfigType> 字段） | column.fixed / option.disabled 等          | 有子配置类型的复杂组件   |
-| 5   | 插槽契约（具名插槽）               | slot=default / slot=icon / slot=header 等  | 有具名插槽的组件         |
+| #   | describe 名称                      | 测什么                                     | 适用条件                                           |
+| --- | ---------------------------------- | ------------------------------------------ | -------------------------------------------------- |
+| 1   | 静态契约（按 types.ts 属性）       | DOM / class / 默认值 / 单主题视觉语义      | 所有组件必有                                       |
+| 2   | 动态契约（用户交互 → 组件响应）    | emit / 键盘 / disabled 阻断 / exposed 方法 | 有交互的组件（T2+）                                |
+| 3   | 视觉契约（双主题 light / dark）    | 所有 THEMES 循环的 token wiring 断言       | 有颜色/状态 token 的组件                           |
+| 4   | 子配置契约（按 <ConfigType> 字段） | column.fixed / option.disabled 等          | 有子配置类型的复杂组件                             |
+| 5   | 插槽契约（具名插槽）               | slot=default / slot=icon / slot=header 等  | 有具名插槽的组件                                   |
+| 6   | 无障碍契约（ARIA）                 | role/aria-\* 镜像 / 互链 id / 兑底链       | 归 `*.aria.test.ts` 文件，不进 index——避免双轨归档 |
 
 ### 简单组件（如 OButton）：4 个 describe
 
@@ -767,11 +769,12 @@ CI 配置尚未落地。建议步骤：
 
 **本框架已覆盖的 a11y 相关维度**：
 
+- role / `aria-*` 状态镜像、互链 id 同源、可访问名称兑底链（→ `*.aria.test.ts`，见 [three-file-structure.md](./references/three-file-structure.md)）
 - `disabled` 阻断 emit（行为层面的无障碍保障）
 - 键盘 Enter / Space 触发 click（键盘可操作）
 - tag / href 渲染正确（语义标签）
 
-**已知的 a11y 遗留问题**（不在本框架修复范围）：opendesign 的 `disabled` 仅注入 class + 内部 `preventDefault`，**不透传 HTML 原生 `disabled` 属性**。这意味着 screen reader 无法读出 disabled 状态，键盘 Tab 仍能聚焦。这是 L1 级问题，待组件侧修复后测试也要同步改。
+**a11y 实现口径说明**：组件的 `disabled` 仍不透传 HTML 原生 `disabled` 属性（避免破坏受控状态链路的取舍），但已同步镜像 `aria-disabled` 供读屏播报（`*.aria.test.ts` 锁定）；键盘 Tab 聚焦行为不变。全页 Tab 顺序 / focus trap / axe-core 审计仍不在本框架能力内（见上方「为什么不支持」）。
 
 ### 7. 触摸事件 / 移动端手势
 
