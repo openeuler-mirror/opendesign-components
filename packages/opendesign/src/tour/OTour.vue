@@ -27,8 +27,19 @@ defineOptions({
 
 const props = defineProps(tourProps);
 
-// 引导弹层可访问名称：显式 ariaLabel 优先，未传回退 i18n 默认词条
 const { t } = useI18n();
+
+/**
+ * @description popupProps 袋原样透传给弹层（未传时为空对象）：接管 key 被 OTour 显式绑定吸收，
+ * 其余 key 落弹层根元素
+ */
+const passthroughPopupProps = computed(() => props.popupProps ?? {});
+
+/** @description 引导弹层可访问名称：袋内 aria-label 优先，未传回退 i18n 默认词条 */
+const popupAriaLabel = computed(() => (props.popupProps?.['aria-label'] as string | undefined) || t('tour.step'));
+
+/** @description 弹层语义角色：袋内 role 优先，未传为 dialog */
+const popupRole = computed(() => (props.popupProps?.role as string | undefined) || 'dialog');
 /**
  * @zh-CN 是否显示漫游引导，双向绑定值
  * @en-US Whether to show the tour, bidirectional binding value.
@@ -184,10 +195,11 @@ provide(tourKey, {
         </div>
 
         <OPopup
+          v-bind="passthroughPopupProps"
           trigger="none"
           class="o-tour-popup"
-          role="dialog"
-          :aria-label="props.ariaLabel || t('tour.step')"
+          :role="popupRole"
+          :aria-label="popupAriaLabel"
           :visible="showTour"
           :target-rect="popupTargetRect"
           :position="mergedPosition"

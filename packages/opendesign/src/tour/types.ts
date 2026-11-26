@@ -1,6 +1,7 @@
 import type { CSSProperties, ExtractPropTypes, PropType, VNode } from 'vue';
 import { popupProps } from '../popup';
 import type { ButtonPropsT } from '../button/types';
+import type { AttrPropsT } from '../_utils/types';
 
 const { wrapper } = popupProps;
 
@@ -110,12 +111,21 @@ export const tourProps = {
     type: Object as PropType<CSSProperties>,
   },
   /**
-   * @zh-CN 无障碍标签，为引导弹层（role=dialog）提供可访问名称（未传时回退 i18n 默认词条）
-   * @en-US Accessibility label for the tour dialog (falls back to i18n default when not provided)
+   * @zh-CN 透传给引导弹层（OPopup 根元素，role=dialog）的属性袋，
+   * 如 { 'aria-label': '新手引导' }。袋内 key 是 DOM 属性名（kebab-case，与 inputProps 袋一致）。
+   * 所有权矩阵：
+   * - 组件提供默认值的 key（用户 key 优先，没传时组件填默认）：
+   *   aria-label 未传时兜 i18n 默认词条；role 未传时为 dialog；
+   * - 组件接管的 key（同名 key 不生效，值跟随 OTour 一等 prop 与内部状态，用户改值走一等 prop）：
+   *   trigger、visible、targetRect、position、anchor、anchorClass、wrapClass、offset、
+   *   edgeOffset、adaptive、unmountOnHide、adjustMinWidth、adjustWidth、wrapper、transition；
+   * - class 与弹层内部 class 合并；其余 key 原样落到弹层根元素。
+   * @en-US Attribute bag forwarded to the tour popup (OPopup root, role=dialog),
+   * e.g. { 'aria-label': 'Guide' }. Keys are DOM attribute names (kebab-case, same as the inputProps bag).
    * @since NEXT
    */
-  ariaLabel: {
-    type: String,
+  popupProps: {
+    type: Object as PropType<AttrPropsT>,
   },
 };
 
