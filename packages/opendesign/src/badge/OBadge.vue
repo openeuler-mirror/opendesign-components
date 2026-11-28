@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 import { badgeProps } from './types';
 
 import { isNumber } from '../_utils/is';
+import { useI18n } from '../locale';
 
 const props = defineProps(badgeProps);
+const { t } = useI18n();
 
 /**
  * @description 数值计数且非 dot 模式时徽标有可见文本，挂 role=status 作为 live region
@@ -23,9 +25,9 @@ const supAttrs = computed(() => {
 });
 
 /**
- * @description 无障碍标签：袋内 aria-label key 优先（空串按未传取默认兜底，维持 ||），dot 模式缺省回退 'new'
+ * @description 无障碍标签：袋内 aria-label key 优先（空串按未传取默认兜底，维持 ||），dot 模式缺省回退 i18n 词条
  */
-const badgeAriaLabel = computed(() => (props.contentProps?.['aria-label'] as string | undefined) || (props.dot ? 'new' : undefined));
+const badgeAriaLabel = computed(() => (props.contentProps?.['aria-label'] as string | undefined) || (props.dot ? t('badge.new') : undefined));
 
 const content = computed(() => {
   if (props.dot) {

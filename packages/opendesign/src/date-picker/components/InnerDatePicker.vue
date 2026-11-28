@@ -106,7 +106,7 @@ const effectiveInputProps = computed(() => {
     role: 'combobox',
     'aria-haspopup': 'dialog',
     'aria-expanded': isFocus.value ? 'true' : 'false',
-    'aria-label': (bag['aria-label'] as string | undefined) ?? effectivePlaceholder.value,
+    'aria-label': (bag['aria-label'] as string | undefined) || effectivePlaceholder.value,
   };
 });
 

@@ -3,7 +3,7 @@ import { PopupPositionT, PopupTriggerT } from '../popup';
 import { cascaderProps } from '../cascader';
 import { selectProps, type SelectOptionT, type OptionWidthModeT, type SelectValueT } from '../select';
 import type { SizeT } from '../_utils/types';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 /** 节点值类型 */
 export type CascaderV2NodeValueT = string | number;

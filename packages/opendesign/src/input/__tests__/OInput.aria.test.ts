@@ -15,7 +15,7 @@ import OInput from '../OInput.vue';
 import OForm from '../../form/OForm.vue';
 import OFormItem from '../../form/OFormItem.vue';
 import { flush } from '../../../__tests__/_helpers/dom';
-import type { AttrPropsT } from '../../../../_utils/types';
+import type { AttrPropsT } from '../../_utils/types';
 
 /**
  * 渲染 OInput 并返回内部原生 input 元素。

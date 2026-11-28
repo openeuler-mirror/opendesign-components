@@ -363,7 +363,7 @@ provide(formItemInjectKey, {
         :id="messageId"
         :role="fieldResult?.type === 'danger' ? 'alert' : undefined"
         class="o-form-item-message"
-        :class="`type-${fieldResult.type}`"
+        :class="`type-${fieldResult?.type}`"
       >
         <slot name="message" :message="fieldResult?.message" :type="fieldResult?.type">
           <div v-if="!isArray(fieldResult?.message)">{{ fieldResult?.message }}</div>

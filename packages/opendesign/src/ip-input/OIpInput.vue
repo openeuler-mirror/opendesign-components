@@ -18,9 +18,9 @@ const attrs = useAttrs();
 const { t } = useI18n();
 
 /**
- * 组可访问名称：用户透传的 aria-label 优先（空串为合法用户值），未传兑 i18n 默认词条
+ * 组可访问名称：未传 aria-label 时兑 i18n 默认词条；用户显式传入时由透传替换语义直接落根元素
  */
-const groupAriaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('ipInput.group'));
+const groupAriaLabel = computed(() => (attrs['aria-label'] as string | undefined) || t('ipInput.group'));
 
 const emit = defineEmits<{
   /**

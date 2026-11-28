@@ -2,6 +2,7 @@
 import { computed, ref, useAttrs } from 'vue';
 
 import { IconAvatar, IconEdit } from '../_utils/icons';
+import { useI18n } from '../locale';
 
 import { avatarProps } from './types.ts';
 import { normalizeSize, nameToColorIndex } from './utils.ts';
@@ -9,12 +10,13 @@ import { normalizeSize, nameToColorIndex } from './utils.ts';
 const props = defineProps(avatarProps);
 
 const attrs = useAttrs();
+const { t } = useI18n();
 
 // 文本模式可访问名称：用户透传 aria-label 优先，未传回退 name（空串按未传取默认兜底，维持 ||）
 const textAriaLabel = computed(() => (attrs['aria-label'] as string | undefined) || props.name || undefined);
-// 图片模式替代文本：alt prop 优先 → name → 'avatar'（空串均按未传取默认兜底，维持 ||）。
+// 图片模式替代文本：alt prop 优先 → name → i18n 默认词条（空串均按未传取默认兜底，维持 ||）。
 // 注意与 aria-label 透传是两条独立通道：img 的 alt 只看 alt/name，不掺入透传的 aria-label
-const imgAlt = computed(() => props.alt || props.name || 'avatar');
+const imgAlt = computed(() => props.alt || props.name || t('avatar.alt'));
 
 const emit = defineEmits<{
   /**

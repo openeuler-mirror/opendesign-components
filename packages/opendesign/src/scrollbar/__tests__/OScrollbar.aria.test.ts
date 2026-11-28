@@ -87,7 +87,7 @@ describe('ARIA — OScrollbar i18n 与控件关联', () => {
     await flush();
     const rail = screen.container.querySelector('.o-scrollbar-rail');
     // rail 未渲染时，失败消息携带容器结构辅助定位
-    expect(rail ?? 'HTML:' + screen.container.innerHTML.slice(0, 700)).toBeTruthy();
+    expect(rail, 'HTML:' + screen.container.innerHTML.slice(0, 700)).not.toBeNull();
     const controlsId = (rail as HTMLElement).getAttribute('aria-controls');
     expect(controlsId).toBeTruthy();
     // 被控元素即发生滚动的容器本身
@@ -107,7 +107,7 @@ describe('ARIA — OScrollbar i18n 与控件关联', () => {
       await flush();
       const rail = screen.container.querySelector('.o-scrollbar-rail');
       // rail 未渲染时，失败消息携带容器结构辅助定位
-      expect(rail ?? 'HTML:' + screen.container.innerHTML.slice(0, 700)).toBeTruthy();
+      expect(rail, 'HTML:' + screen.container.innerHTML.slice(0, 700)).not.toBeNull();
       const controlsId = (rail as HTMLElement).getAttribute('aria-controls');
       // aria-controls 指向消费方自定义 id，且目标元素 id 未被覆盖
       expect(controlsId).toBe('custom-scroll-area');

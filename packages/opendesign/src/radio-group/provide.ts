@@ -1,5 +1,5 @@
 import { ComputedRef, InjectionKey, Ref } from 'vue';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 export const radioGroupInjectKey: InjectionKey<{
   realValue: Ref<string | number | boolean>;

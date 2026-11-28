@@ -12,7 +12,7 @@ const attrs = useAttrs();
 const { t } = useI18n();
 
 // 菜单可访问名称：不声明 ariaLabel prop，用户透传 aria-label 优先，未传回退 i18n 默认词条
-const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('menu.group'));
+const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) || t('menu.group'));
 
 const emits = defineEmits<{
   /**

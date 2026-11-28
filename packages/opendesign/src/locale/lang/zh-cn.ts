@@ -15,8 +15,14 @@ export default {
   'progress.progressbar': '进度条',
   // breadcrumb
   'breadcrumb.nav': '面包屑',
+  // avatar
+  'avatar.alt': '头像',
+  // badge
+  'badge.new': '新',
   // slider
   'slider.slider': '滑块',
+  'slider.min': '（最小值）',
+  'slider.max': '（最大值）',
   // radio
   'radio.group': '单选组',
   // checkbox

@@ -2,7 +2,7 @@ import { PopupPositionT, PopupTriggerT } from '../popup';
 import { ExtractPropTypes, PropType, VNodeChild } from 'vue';
 import type { SizeT, RoundT, VariantT, Color2T } from '../_utils/types';
 import { virtualListProps } from '../virtual-list';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 export const OptionWidthModeTypes = ['auto', 'min-width', 'width'] as const;
 export type OptionWidthModeT = (typeof OptionWidthModeTypes)[number];
@@ -406,8 +406,12 @@ export const selectProps = {
     default: false,
   },
   /**
-   * @zh-CN 虚拟列表配置项，透传到 OVirtualList（如 itemSize、buffer 等）
-   * @en-US Virtual list props, forwarded to OVirtualList (e.g. itemSize, buffer)
+   * @zh-CN 虚拟列表配置项，透传到 OVirtualList（如 itemSize、buffer 等）。
+   * 组件接管的 key（袋内同名不生效）：list（内部数据源）、semanticRole（listbox 子树
+   * 必须关闭 OVirtualList 的 list/listitem 中间语义层）
+   * @en-US Virtual list props, forwarded to OVirtualList (e.g. itemSize, buffer).
+   * Takeover keys (bag keys with the same name do not take effect): list (internal data source),
+   * semanticRole (must stay false to keep the listbox ARIA contract)
    * @since 1.2.7
    */
   virtualListProps: {

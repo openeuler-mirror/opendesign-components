@@ -62,7 +62,7 @@ const moreLabel = computed(() => props.moreLabel || t('common.more'));
 
 // 页签列表可访问名称：tablistProps 内的 aria-label key 优先，未传回退 i18n 默认词条
 // （tablist 位于组件根之下两层，透送不到，收进 tablistProps 对象 prop 转发）
-const tablistAriaLabel = computed(() => (props.tablistProps?.['aria-label'] as string | undefined) ?? t('tab.group'));
+const tablistAriaLabel = computed(() => (props.tablistProps?.['aria-label'] as string | undefined) || t('tab.group'));
 
 // tablistProps 除 aria-label（组件兜底）外的 key 原样透传给 tablist 元素
 const passthroughTablistProps = computed(() => {

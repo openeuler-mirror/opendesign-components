@@ -1,5 +1,5 @@
 import type { ExtractPropTypes, PropType } from 'vue';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 export const BadgeColorTypes = ['primary', 'success', 'warning', 'danger'] as const;
 export type BadgeColorT = (typeof BadgeColorTypes)[number];

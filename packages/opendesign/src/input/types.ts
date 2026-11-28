@@ -1,7 +1,7 @@
 import { ExtractPropTypes, PropType } from 'vue';
 import { inInputProps } from '../_components/in-input/types';
 import { inBoxProps } from '../_components/in-box/types';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 const { size, round, color, variant } = inBoxProps;
 export const inputProps = {

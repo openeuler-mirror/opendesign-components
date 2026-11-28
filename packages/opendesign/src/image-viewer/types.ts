@@ -172,8 +172,12 @@ export const imageViewerProps = {
     default: false,
   },
   /**
-   * @zh-CN 内部 OLayer 属性透传，控制遮罩层、关闭按钮、teleport 目标等浮层行为
+   * @zh-CN 内部 OLayer 属性透传，控制遮罩层、关闭按钮、teleport 目标等浮层行为。
+   * 组件接管的 key（袋内同名不生效）：role、aria-modal、aria-label、tabindex、mainClass
+   * （图片查看弹层的 dialog 语义与结构 class 由组件持有）
    * @en-US Internal OLayer props pass-through, controls mask, close button, teleport target, etc.
+   * Takeover keys (bag keys with the same name do not take effect): role, aria-modal, aria-label,
+   * tabindex, mainClass (dialog semantics and structural class are owned by the component)
    */
   layerOptions: {
     type: Object as PropType<ImageViewerLayerOptions>,

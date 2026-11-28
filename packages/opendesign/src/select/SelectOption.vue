@@ -87,8 +87,9 @@ defineExpose({ virtualListRef });
       <div v-else-if="isVirtualEmpty" class="o-select-empty">
         <slot name="empty-content" />
       </div>
-      <!-- OSelect 虚拟路径：选项的 role=option 直接挂在 listbox 子树，OVirtualList 自身的 list/listitem 中间语义层必须关闭，否则破坏 listbox 的 ARIA 契约 -->
-      <OVirtualList v-else ref="virtualListRef" :list="props.virtualItems!" :semantic-role="false" v-bind="mergedVirtualListProps" class="o-option-list">
+      <!-- OSelect 虚拟路径：选项的 role=option 直接挂在 listbox 子树，OVirtualList 自身的 list/listitem 中间语义层必须关闭，否则破坏 listbox 的 ARIA 契约。
+         v-bind 恒在显式绑定之前：list / semanticRole 是组件接管 key，袋内同名不生效 -->
+      <OVirtualList v-else v-bind="mergedVirtualListProps" ref="virtualListRef" :list="props.virtualItems!" :semantic-role="false" class="o-option-list">
         <template #default="{ item }">
           <slot name="virtual-item" :item="item" />
         </template>

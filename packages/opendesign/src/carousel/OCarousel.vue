@@ -374,6 +374,7 @@ defineExpose({
         class="o-carousel-indicator-item"
         :aria-label="t('carousel.slide', idx + 1, total)"
         :aria-current="item - 1 === activeIndex || undefined"
+        :role="props.indicatorClick ? 'button' : undefined"
         @click="props.indicatorClick && activeSlide(idx)"
       >
         <slot name="indicator" :active="item - 1 === activeIndex" :index="idx">

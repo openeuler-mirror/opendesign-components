@@ -3,7 +3,7 @@ import { type PopupPositionT } from '../popup/types';
 import type { SizeT, DirectionT } from '../_utils/types';
 import { isNumber, isArray } from '../_utils/is';
 import type OSliderButton from './OSliderButton.vue';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 export type Arrayable<T> = T | T[];
 
@@ -39,18 +39,16 @@ export const sliderProps = {
     default: 0,
   },
   /**
-   * @zh-CN 透传给滑块把手（内部 OSliderButton，role=slider 元素）的参数，
-   * 如 { ariaLabel: '音量' }。袋内 key 是 OSliderButton 的 prop 名（驼峰，如 ariaLabel），
-   * 而非 DOM 属性名（与 InInput inputProps 袋的 kebab-case key 相反）。
+   * @zh-CN 透传给滑块把手（内部 OSliderButton，role=slider 元素）的属性袋，
+   * 如 { 'aria-label': '音量' }。袋内 key 是 DOM 属性名（kebab-case，与 inputProps 袋一致）。
    * 所有权矩阵：
    * - 组件提供默认值的 key（用户 key 优先，没传时组件填默认）：
-   *   ariaLabel 未传时由把手内 i18n 词条兜底，range 模式自动拼 (min)/(max) 后缀；
+   *   aria-label 未传时由把手内 i18n 词条兜底，range 模式自动拼（最小值）/（最大值）后缀；
    * - 组件接管的 key（同名 key 不生效，值跟随 OSlider 一等 prop 与内部状态，用户改值走一等 prop）：
-   *   modelValue、range、position、wrapClass、direction、showSolidCircle、showPopover；
-   * - 其余 key 是组件不认识的参数，原样转发给把手。
-   * @en-US Parameters forwarded to the slider thumb (internal OSliderButton, role=slider),
-   * e.g. { ariaLabel: 'volume' }. Note keys are OSliderButton prop names (camelCase, e.g. ariaLabel),
-   * not DOM attribute names.
+   *   modelValue、range、isMin、position、wrapClass、direction、showSolidCircle、showPopover；
+   * - 其余 key 是组件不认识的属性，原样落到把手根元素。
+   * @en-US Attribute bag forwarded to the slider thumb (internal OSliderButton, role=slider),
+   * e.g. { 'aria-label': 'volume' }. Keys are DOM attribute names (kebab-case, same as the inputProps bag).
    * @since NEXT
    */
   thumbProps: {
@@ -188,14 +186,6 @@ export const sliderButtonProps = {
   modelValue: {
     type: Number,
     default: 0,
-  },
-  /**
-   * @zh-CN 滑块的可访问名称，缺省时使用 i18n 默认值
-   * @en-US Accessible label of the slider thumb, falls back to the i18n default when omitted
-   * @since NEXT
-   */
-  ariaLabel: {
-    type: String,
   },
   /**
    * @zh-CN 范围模式标记：双把手时需拼后缀区分可访问名称

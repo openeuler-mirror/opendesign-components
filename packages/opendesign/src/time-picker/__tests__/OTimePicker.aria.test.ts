@@ -114,8 +114,10 @@ describe('ARIA — 时间列', () => {
     const selectedOf = (col: Element) => col.querySelector('[role="option"][aria-selected="true"]')?.textContent?.trim();
     expect(selectedOf(hourCol)).toBe('10');
     expect(selectedOf(minuteCol)).toBe('00');
-    // 真实提交路径：点击后滚动归位（含归位定时器）更新临时值，失焦时提交 v-model
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    // 真实提交路径：点击后平滑滚动归位会经过中间停驻值（scroll 事件持续覆盖临时值），
+    // 等输入框镜像的临时值稳定到点击值后再失焦提交 v-model（替代固定 sleep，消除慢机 flaky）
+    const pickerInput = document.querySelector<HTMLInputElement>('.o-input-wrap .o_input-input');
+    await waitFor(() => pickerInput?.value === '10:00:00');
     pickerRef.value.blur();
     await flush();
     expect(value.value).toBe('10:00:00');

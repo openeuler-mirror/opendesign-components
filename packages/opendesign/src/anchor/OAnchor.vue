@@ -14,7 +14,7 @@ const attrs = useAttrs();
 
 // 锚点导航可访问名称：不声明 ariaLabel prop，用户透传 aria-label 优先，未传回退 i18n 默认词条（landmark 需名称才可被读屏区分）
 const { t } = useI18n();
-const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) ?? t('anchor.group'));
+const ariaLabel = computed(() => (attrs['aria-label'] as string | undefined) || t('anchor.group'));
 
 const emits = defineEmits<{
   /**

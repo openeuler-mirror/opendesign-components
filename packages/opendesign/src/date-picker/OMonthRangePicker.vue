@@ -91,12 +91,12 @@ const { isPhonePad } = useScreen();
  */
 const effectiveStartInputProps = computed(() => ({
   ...props.inputProps,
-  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) ?? props.placeholderStart ?? t('dateRangePicker.placeholderStart'),
+  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) || props.placeholderStart || t('dateRangePicker.placeholderStart'),
 }));
 
 const effectiveEndInputProps = computed(() => ({
   ...props.inputProps,
-  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) ?? props.placeholderEnd ?? t('dateRangePicker.placeholderEnd'),
+  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) || props.placeholderEnd || t('dateRangePicker.placeholderEnd'),
 }));
 const isResponding = computed(() => !props.noResponsive && isPhonePad.value);
 

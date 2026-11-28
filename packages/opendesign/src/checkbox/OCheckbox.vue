@@ -152,7 +152,7 @@ provide(checkboxInjectKey, {
       'o-checkbox-disabled': isDisabled,
       'o-checkbox-indeterminate': props.indeterminate,
     }"
-    :for="inputId"
+    :for="effectiveInputId"
   >
     <div class="o-checkbox-wrap">
       <!-- v-bind 展开恒在前：组件接管的 key（id/value/disabled/checked）显式绑定在展开之后，

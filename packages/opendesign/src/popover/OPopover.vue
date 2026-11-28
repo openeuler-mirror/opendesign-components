@@ -4,11 +4,21 @@ export default {
 };
 </script>
 <script setup lang="ts">
+import { computed, useAttrs } from 'vue';
 import { OPopup } from '../popup';
 import { popoverProps } from './types';
 import { mergeClass } from '../_utils/vue-utils';
 
 const props = defineProps(popoverProps);
+
+const attrs = useAttrs();
+
+// 弹层根 ARIA 角色：tooltip 为组件默认值，用户显式传 role（如承担 popconfirm
+// 语义时改为 dialog）优先；与「组件提供默认值的 key 用户优先」三分类一致
+
+// 弹层根 ARIA 角色：tooltip 为组件默认值，用户显式传 role（如承担 popconfirm
+// 语义时改为 dialog）优先；与「组件提供默认值的 key 用户优先」三分类一致
+const popoverRole = computed(() => (attrs['role'] as string | undefined) || 'tooltip');
 
 const emits = defineEmits<{
   /**
@@ -25,8 +35,9 @@ const updateVisible = (val: boolean) => {
   <slot v-if="props.disabled" name="target"></slot>
   <OPopup
     v-else
+    v-bind="$attrs"
     class="o-popover"
-    role="tooltip"
+    :role="popoverRole"
     :offset="props.offset"
     :edge-offset="props.edgeOffset"
     :visible="props.visible"
@@ -50,7 +61,7 @@ const updateVisible = (val: boolean) => {
     :before-show="props.beforeShow"
     @update:visible="updateVisible"
   >
-    <div v-bind="$attrs">
+    <div>
       <slot></slot>
     </div>
     <template #target>

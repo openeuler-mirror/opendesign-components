@@ -160,10 +160,10 @@ describe('无障碍契约（ARIA）', () => {
     expect(sup.getAttribute('role')).toBeNull();
   });
 
-  test('OBadge aria-label - dot 模式有 aria-label', async () => {
+  test('OBadge aria-label - dot 模式有 aria-label（i18n 默认词条）', async () => {
     const screen = render(OBadge, { props: { dot: true }, slots: { default: () => 'B' } });
     const sup = screen.container.querySelector('.o-badge-content') as HTMLElement;
-    expect(sup.getAttribute('aria-label')).toBe('new');
+    expect(sup.getAttribute('aria-label')).toBe('新');
   });
 
   test('OBadge contentProps - dot 模式袋内 aria-label key 优先于默认兜底值', async () => {
@@ -175,7 +175,7 @@ describe('无障碍契约（ARIA）', () => {
   test('OBadge contentProps - 袋内 aria-label 空串按未传处理，取默认兜底值（裁决维持 ||）', async () => {
     const screen = render(OBadge, { props: { dot: true, contentProps: { 'aria-label': '' } }, slots: { default: () => 'B' } });
     const sup = screen.container.querySelector('.o-badge-content') as HTMLElement;
-    expect(sup.getAttribute('aria-label')).toBe('new');
+    expect(sup.getAttribute('aria-label')).toBe('新');
   });
 
   test('OBadge contentProps - 计数模式袋内 aria-label 覆盖播报名', async () => {

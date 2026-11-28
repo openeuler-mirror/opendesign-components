@@ -1,6 +1,6 @@
 import { ExtractPropTypes, PropType } from 'vue';
 import { DirectionT } from '../_utils/types';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 export const radioGroupProps = {
   /**

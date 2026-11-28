@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, h, nextTick, provide, ref, useId, watch, watchEffect } from 'vue';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 import { useResizeObserver } from '@vueuse/core';
 import { defaultSize } from '../_utils/global';
 import { IconChevronDown, IconClose, IconLoading } from '../_utils/icons';
@@ -257,7 +257,9 @@ const activeOptionValue = computed<string | number | undefined>(() => {
 /** 高亮项的 DOM id：选项展开且映射存在时非空，透传给 combobox input */
 const activeDescendantId = computed<string | undefined>(() => {
   if (!isSelecting.value) return undefined;
-  return optionInfoMap.get(activeOptionValue.value)?.id;
+  const activeValue = activeOptionValue.value;
+  if (activeValue === undefined) return undefined;
+  return optionInfoMap.get(activeValue)?.id;
 });
 /**
  * 选择框 input 的原生属性袋（主输入框与多选 tag 内联搜索框共用）：
@@ -266,7 +268,7 @@ const activeDescendantId = computed<string | undefined>(() => {
  */
 const mergedInputProps = computed<AttrPropsT>(() => ({
   ...props.inputProps,
-  'aria-label': props.inputProps?.['aria-label'] ?? (props.placeholder || undefined),
+  'aria-label': props.inputProps?.['aria-label'] || props.placeholder || undefined,
 }));
 
 watchEffect(() => {
@@ -1078,6 +1080,13 @@ defineExpose({
             type="text"
             class="o-select-input o-select-input--tag"
             :readonly="!showTagInput"
+            role="combobox"
+            aria-haspopup="listbox"
+            :aria-expanded="isSelecting"
+            :aria-controls="optionsId"
+            :aria-activedescendant="activeDescendantId"
+            :aria-autocomplete="!isResponding && props.filterable ? 'list' : undefined"
+            :aria-disabled="isDisabled || undefined"
             @input="onInput"
             @compositionstart="onCompositionStart"
             @compositionend="onCompositionEnd"

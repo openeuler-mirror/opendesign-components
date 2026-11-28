@@ -15,8 +15,14 @@ export default {
   'progress.progressbar': 'Progress bar',
   // breadcrumb
   'breadcrumb.nav': 'Breadcrumb',
+  // avatar
+  'avatar.alt': 'Avatar',
+  // badge
+  'badge.new': 'New',
   // slider
   'slider.slider': 'Slider',
+  'slider.min': '(min)',
+  'slider.max': '(max)',
   // radio
   'radio.group': 'Radio group',
   // checkbox

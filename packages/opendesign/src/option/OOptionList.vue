@@ -36,6 +36,6 @@ const scrollbarProps = computed(() => {
     <div ref="containerRef" class="o-options-container" :class="props.wrapClass">
       <slot></slot>
     </div>
-    <OScrollbar v-if="scrollbarProps" :target="containerRef" v-bind="scrollbarProps" />
+    <OScrollbar v-if="scrollbarProps" v-bind="scrollbarProps" :target="containerRef" />
   </div>
 </template>

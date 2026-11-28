@@ -10,7 +10,7 @@ const attrs = useAttrs();
 // 无障碍角色：不声明 role prop，用户透传 role 优先（透传与联动输出同源恒等），
 // 未传时组件兜底 `status`——轻提示 DOM 上恒有 role（polite 级播报）；
 // 取值说明：status（常规被动反馈）/ alert（需立即播报的错误/警告类）
-const role = computed(() => (attrs['role'] as string | undefined) ?? 'status');
+const role = computed(() => (attrs['role'] as string | undefined) || 'status');
 // aria-live 随 role 联动：alert → assertive（立即播报），status 及其他角色 → polite
 const ariaLive = computed(() => (role.value === 'alert' ? 'assertive' : 'polite'));
 

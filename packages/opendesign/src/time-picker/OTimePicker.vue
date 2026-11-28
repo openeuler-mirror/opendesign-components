@@ -106,7 +106,7 @@ const effectiveInputProps = computed(() => ({
   role: 'combobox',
   'aria-haspopup': 'dialog',
   'aria-expanded': isFocus.value ? 'true' : 'false',
-  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) ?? props.placeholder ?? t('timePicker.placeholder'),
+  'aria-label': (props.inputProps?.['aria-label'] as string | undefined) || props.placeholder || t('timePicker.placeholder'),
 }));
 
 const inBoxRef = ref<InstanceType<typeof InBox>>();

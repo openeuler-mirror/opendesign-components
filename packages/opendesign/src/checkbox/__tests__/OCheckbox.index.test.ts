@@ -204,10 +204,13 @@ describe('无障碍契约（ARIA）', () => {
     expect(label.getAttribute('for')).toBe('my-cb');
   });
 
-  test('OCheckbox inputProps.id - 未传 inputId 时袋内 id 作为 input id（双通道兜底）', async () => {
+  test('OCheckbox inputProps.id - 未传 inputId 时袋内 id 作为 input id，label[for] 互链同源（双通道兜底）', async () => {
     const screen = render(OCheckbox, { props: { value: 'a', inputProps: { id: 'bag-id' } } });
     await flush();
+    const label = screen.container.querySelector('.o-checkbox') as HTMLElement;
     const input = screen.container.querySelector('input[type=checkbox]') as HTMLInputElement;
     expect(input.id).toBe('bag-id');
+    // for 必须跟随实际渲染的 input id：for 悬空会同时断掉嵌套隐式关联，点击 label 文本不再切换
+    expect(label.getAttribute('for')).toBe('bag-id');
   });
 });

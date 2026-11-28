@@ -1221,16 +1221,16 @@ defineExpose({
   <OLayer
     ref="rootRef"
     v-model:visible="visible"
+    v-bind="{
+      ...DEFAULT_LAYER_OPTIONS,
+      ...(props.layerOptions || {}),
+    }"
     class="o-image-viewer"
     role="dialog"
     aria-modal="true"
     :aria-label="t('imageViewer.dialogLabel')"
     :tabindex="props.focusTrap ? -1 : undefined"
     main-class="o-image-viewer-body"
-    v-bind="{
-      ...DEFAULT_LAYER_OPTIONS,
-      ...(props.layerOptions || {}),
-    }"
     @change="onLayerChange"
   >
     <slot name="preview" :src="currentUrl">

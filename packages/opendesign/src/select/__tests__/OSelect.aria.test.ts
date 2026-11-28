@@ -308,6 +308,61 @@ describe('ARIA — 名称与高亮项', () => {
     expect(fallbackInput.getAttribute('aria-label')).toBe('请选择');
   });
 
+  test('多选有 tag 时内联搜索框补齐 combobox 契约（与主输入框对齐）', async () => {
+    const screen = render(OSelect, {
+      props: {
+        options: [
+          { label: 'Apple', value: 'a' },
+          { label: 'Banana', value: 'b' },
+        ],
+        multiple: true,
+        filterable: true,
+        modelValue: ['a'],
+        placeholder: '请选择',
+      },
+    });
+    await flush();
+    const selectEl = screen.container.querySelector('.o-select') as HTMLElement;
+    await selectEl.click();
+    await flush();
+    const tagInput = screen.container.querySelector('.o-select-input--tag') as HTMLElement;
+    expect(tagInput).not.toBeNull();
+    expect(tagInput.getAttribute('role')).toBe('combobox');
+    expect(tagInput.getAttribute('aria-haspopup')).toBe('listbox');
+    // 展开态镜像 true，且 controls 指向真实存在的 listbox 容器
+    expect(tagInput.getAttribute('aria-expanded')).toBe('true');
+    const controlsId = tagInput.getAttribute('aria-controls');
+    const listbox = document.getElementById(controlsId ?? '');
+    expect(listbox).not.toBeNull();
+    expect(listbox?.getAttribute('role')).toBe('listbox');
+    // 高亮项指向选项根元素 id（与单选主输入框同构）
+    const descendantId = tagInput.getAttribute('aria-activedescendant');
+    expect(document.getElementById(descendantId ?? '')?.classList.contains('o-option')).toBe(true);
+    expect(tagInput.getAttribute('aria-disabled')).toBeNull();
+    cleanupBodyPopups();
+  });
+
+  test('多选 tag 搜索框的组件接管 key（role/aria-expanded）袋内同名不生效', async () => {
+    const screen = render(OSelect, {
+      props: {
+        options: [{ label: 'Apple', value: 'a' }],
+        multiple: true,
+        filterable: true,
+        modelValue: ['a'],
+        inputProps: { role: 'textbox', 'aria-expanded': 'false' },
+      },
+    });
+    await flush();
+    const selectEl = screen.container.querySelector('.o-select') as HTMLElement;
+    await selectEl.click();
+    await flush();
+    const tagInput = screen.container.querySelector('.o-select-input--tag') as HTMLElement;
+    // 显式绑定在 v-bind 展开之后，组件接管的 key 必赢（与主输入框口径一致）
+    expect(tagInput.getAttribute('role')).toBe('combobox');
+    expect(tagInput.getAttribute('aria-expanded')).toBe('true');
+    cleanupBodyPopups();
+  });
+
   test('展开后 input 的 aria-activedescendant 指向选中项 id，该 id 存在于 listbox', async () => {
     const screen = render(OSelect, {
       props: {

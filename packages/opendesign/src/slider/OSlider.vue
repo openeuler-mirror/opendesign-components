@@ -24,6 +24,12 @@ const slots = defineSlots<{
   unit?(): any;
 }>();
 
+/**
+ * @description thumbProps 袋原样透传给把手：接管 key 被把手声明 prop 吸收，
+ * aria-label 由把手内读 $attrs 兜底后回写覆盖，其余未建模 key 落到把手根元素
+ */
+const passthroughThumbProps = computed(() => props.thumbProps ?? {});
+
 const initData = reactive<SliderInitData>({
   firstBtnVal: 0,
   secondBtnVal: 0,
@@ -112,13 +118,13 @@ defineExpose({
         <div class="o-slider-bar" :style="sliderBarStyle"></div>
         <OSliderButton
           ref="firstSliderBtn"
+          v-bind="passthroughThumbProps"
           :model-value="firstBtnVal"
           :direction="direction"
           :wrap-class="wrapClass"
           :position="position"
           :show-solid-circle="showStops"
           :show-popover="showPopover"
-          :aria-label="props.thumbProps?.ariaLabel"
           :range="range"
           :is-min="firstBtnVal <= secondBtnVal"
           @update:model-value="setFirstValue"
@@ -126,13 +132,13 @@ defineExpose({
         <OSliderButton
           v-if="range"
           ref="secondSliderBtn"
+          v-bind="passthroughThumbProps"
           :model-value="secondBtnVal"
           :direction="direction"
           :wrap-class="wrapClass"
           :position="position"
           :show-solid-circle="showStops"
           :show-popover="showPopover"
-          :aria-label="props.thumbProps?.ariaLabel"
           :range="range"
           :is-min="secondBtnVal < firstBtnVal"
           @update:model-value="setSecondValue"

@@ -38,7 +38,7 @@ const { emptyLabel, loadingLabel, borderClass, handleMouseOver, clearHighlight, 
     ]"
   >
     <div class="o-table-wrap" :class="borderClass">
-      <table ref="tableEl">
+      <table ref="tableEl" v-bind="props.tableProps">
         <colgroup>
           <col v-for="col in columnData" :key="col.key" :style="col.style" />
         </colgroup>

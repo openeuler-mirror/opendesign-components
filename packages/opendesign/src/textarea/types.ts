@@ -1,7 +1,7 @@
 import { ExtractPropTypes, PropType } from 'vue';
 import type { SizeT, RoundT, VariantT, Color2T } from '../_utils/types';
 import { inTextareaProps } from '../_components/in-textarea/types';
-import type { AttrPropsT } from '../../../_utils/types';
+import type { AttrPropsT } from '../_utils/types';
 
 export const textareaProps = {
   ...inTextareaProps,

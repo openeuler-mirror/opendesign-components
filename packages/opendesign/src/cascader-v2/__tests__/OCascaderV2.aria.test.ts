@@ -9,9 +9,11 @@
  */
 import { test, expect, describe } from 'vitest';
 import { render } from 'vitest-browser-vue';
-import { h, ref } from 'vue';
+import { h, ref, defineComponent, provide } from 'vue';
 import OCascaderV2 from '../OCascaderV2.vue';
 import { flush } from '../../../__tests__/_helpers/dom';
+import OCascaderV2Panel from '../OCascaderV2Panel.vue';
+import { cascaderV2InjectKey } from '../provide';
 
 const sampleOptions = [
   {
@@ -489,5 +491,48 @@ describe('无障碍契约（ARIA）— 多选语义与高亮项关联', () => {
     // 搜索结果视图中的选中项即「杭州」叶子
     expect(activeOption.getAttribute('aria-selected')).toBe('true');
     expect(activeOption.textContent).toContain('杭州');
+  });
+});
+
+/**
+ * Panel 是 v-if 条件单根（打开=单根 div，关闭=无 DOM）：显示态 Vue 默认自动透传
+ * 本来就生效，隐藏态丢弃 + dev 告警即 Vue 默认（与 renderless 同款）——
+ * 按裁决不设 inheritAttrs:false，这里锁定公开契约：打开态 attrs 落面板根。
+ */
+describe('无障碍契约（ARIA）— OCascaderV2Panel 透传', () => {
+  const mountPanel = (extraAttrs: Record<string, string>) => {
+    const host = defineComponent({
+      setup() {
+        provide(cascaderV2InjectKey, {
+          selectValue: ref([] as Array<string | number>),
+          multiple: false,
+          allowSelectAnyNode: false,
+          filterValue: ref(''),
+          isSelecting: ref(true),
+          loading: ref(false),
+          doSelect: async () => {},
+          doSelectBatch: () => {},
+          registerOption: () => {},
+          registerPath: () => {},
+          hidePanel: () => {},
+          showPanel: () => {},
+          setRootLoading: () => {},
+          onLazyloadError: () => {},
+          activeOptionDomId: ref<string | undefined>(undefined),
+          sourceId: ref('cascader-panel-aria'),
+        });
+        return () => h(OCascaderV2Panel, { options: [], size: 'medium', ...extraAttrs });
+      },
+    });
+    return render(host);
+  };
+
+  test('Panel 条件单根打开态 attrs 经 Vue 默认透传落面板根（不设 inheritAttrs:false）', async () => {
+    const screen = mountPanel({ 'aria-label': '级联面板', 'data-probe': 'p1' });
+    await flush();
+    const panel = screen.container.querySelector('.o-cascader-v2-panel') as HTMLElement;
+    expect(panel).toBeTruthy();
+    expect(panel.getAttribute('aria-label')).toBe('级联面板');
+    expect(panel.getAttribute('data-probe')).toBe('p1');
   });
 });
